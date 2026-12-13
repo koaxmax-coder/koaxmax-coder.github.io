@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wawancara HRD Live</title>
+<body style="margin:0;background:#111;color:#fff;font-family:sans-serif;display:grid;place-items:center;height:100vh">
+<p>Memuat game…</p>
+<script>
+fetch('Wawancara%20Hrd%20Live%202')
+  .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(function (html) { document.open(); document.write(html); document.close(); })
+  .catch(function () { document.body.innerHTML = '<p>Gagal memuat game. Coba refresh.</p>'; });
+</script>
+</body>
