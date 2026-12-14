@@ -256,45 +256,25 @@
   .livehint{margin:10px 2px 0;color:#dfe5ff;font-size:13.5px;line-height:1.55;
     text-align:center}
   .livehint b{color:#ffd34d}
-  /* Mode Live: cuma panggung potret 9:16, memenuhi layar, di tengah.
-     Panel, menu, tombol MODE LIVE, dan petunjuk semuanya hilang;
-     sisa layar (HP lebih tinggi dari 9:16 / HP miring) gelap polos,
-     tidak ada elemen landscape yang ikut tayang ke penonton. */
+  /* Mode Live: cuma panggung potret full yang tegak normal,
+     memenuhi layar HP. Panel, menu, tombol MODE LIVE, dan petunjuk
+     semuanya hilang; tidak ada elemen lain yang ikut tayang. */
   body.live{padding:0;background:#05081f;overflow:hidden}
   body.live .modelive,body.live .livehint{display:none}
   body.live .wrap{max-width:none;width:100vw;height:100dvh;
     display:flex;align-items:center;justify-content:center}
   body.live .stage{flex:none;margin:0;border-radius:0;box-shadow:none;
-    width:min(100vw,calc(100dvh*9/16));
-    height:min(100dvh,calc(100vw*16/9));aspect-ratio:auto}
+    width:100vw;height:100dvh;aspect-ratio:auto;transform:none}
   body.live .topbar{margin-top:calc(42px + env(safe-area-inset-top,0px))}
   body.live .exitlive{top:calc(8px + env(safe-area-inset-top,0px));left:8px;
     padding:4px 10px;min-height:30px;font-size:11px;opacity:.55}
   @media (orientation:landscape){
-    body.live .stage{width:calc(100dvh*9/16);height:100dvh}
+    body.live .stage{width:calc(100dvh*9/16);height:100dvh;transform:none}
   }
-  /* ===== Mode Live DIPUTAR 90 derajat (2026-12-13) =====
-     TikTok Mobile gaming memaksa stream landscape, jadi game potret
-     tampil miring ke penonton. Di Mode Live panggung diputar -90
-     derajat: di HP tegak game kelihatan miring (sengaja), lalu kan
-     memiringkan HP ke kanan (atas HP di kanan, kunci rotasi menyala)
-     dan penonton melihat game tegak potret memenuhi tinggi stream.
-     Skala dihitung JS (--live-rot-scale) supaya seluruh panggung
-     hasil putaran pas di layar, tidak ada yang kepotong, dan tata
-     letak di dalam panggung tetap ukuran potret aslinya.
-     Kalau arah miringnya kebalik, tombol Balik arah memutar +90. */
-  body.live .stage{transform:rotate(-90deg) scale(var(--live-rot-scale,.5625))}
-  body.live-rot-flip .stage{transform:rotate(90deg) scale(var(--live-rot-scale,.5625))}
-  .fliplive{display:none}
-  body.live .exitlive,body.live .fliplive{display:block;position:fixed;z-index:60;
-    left:-44px;width:150px;margin:0;padding:4px 10px;min-height:30px;
-    font-size:11px;font-weight:900;opacity:.55;border-radius:999px;
-    border:1.5px solid var(--line);background:#121a48;color:#fff;
-    transform:rotate(-90deg)}
-  body.live .exitlive{top:72px}
-  body.live .fliplive{top:238px}
-  body.live-rot-flip .exitlive,body.live-rot-flip .fliplive{transform:rotate(90deg)}
-
+  /* Mode Live normal lagi (2026-12-14): panggung TIDAK diputar,
+     tampil tegak potret full seperti semula. Tombol keluar tetap
+     kecil di kiri atas, tegak normal juga. */
+  body.live .stage{transform:none}
   html{touch-action:manipulation}
   body.live .panel,body.live .guide,body.live .tiktok{display:none}
   .errbox{z-index:60}
@@ -340,22 +320,21 @@
       </button>
     </div>
   </section>
-  <button class="modelive" id="liveBtn" type="button">📱 MODE LIVE — DIPUTAR 90° BUAT TIKTOK</button>
-  <p class="livehint" id="liveHint">TikTok memaksa landscape, jadi game-nya <b>diputar 90°</b> biar penonton lihat <b>tegak potret</b>: <b>1)</b> ketuk <b>MODE LIVE</b> di atas (game tampil miring, itu sengaja), <b>2)</b> <b>kunci rotasi iPhone menyala</b> (ikon gembok + panah di Control Center), <b>3)</b> <b>miringkan HP ke kanan</b> — bagian atas HP di sebelah kanan, <b>4)</b> baru mulai live <b>Mobile gaming</b> di TikTok. Kalau di penonton malah terbalik, ketuk tombol <b>⇄ Balik arah</b> di Mode Live.</p>
+  <button class="modelive" id="liveBtn" type="button">📱 MODE LIVE — POTRET FULL</button>
+  <p class="livehint" id="liveHint">Mode Live sekarang <b>normal potret full</b>, nggak miring lagi: <b>1)</b> ketuk <b>MODE LIVE</b> di atas (panel hilang, game tegak memenuhi layar), <b>2)</b> pegang HP <b>tegak potret</b> seperti biasa, <b>3)</b> baru mulai live <b>Mobile gaming</b> di TikTok.</p>
   <button class="exitlive" id="exitLive" type="button">✕ Keluar mode live</button>
-  <button class="fliplive" id="flipLive" type="button">⇄ Balik arah putar</button>
 
 
   <section class="tiktok" id="ttPanel">
     <h2>📺 TikTok LIVE beneran</h2>
-    <p class="sub">Versi HTML mandiri ini disamakan dengan versi server terbaru <b>Versi nama lancar</b>: potret 9:16 Mode Live, <b>Karyawan 0 · Magang 0</b> pas mulai, nama pelamar dibaca utuh Bahasa Indonesia (nggak dieja), kata kasar tetap bunyi, name tag di atas kepala, dan foto profil dari field <b>avatar</b> dipakai di name tag, antrean, feed, kartu pelamar, dan Top Giver. Bedanya cuma jalur datanya: <b>browser nyambung langsung ke ntfy.envs.net</b> topik yang sama lewat satu koneksi streaming yang tetap terbuka (bukan polling berulang — polling tiap 2–3 detik itu yang dulu bikin relay kena batas request HTTP 429 dan kelihatan kayak keblokir). Di Safari/browser <b>di luar webview Muse</b> jalur itu jalan; di dalam webview Muse koneksi keluarnya bisa diblokir, jadi buat live beneran buka HTML ini di Safari di luar Muse. Komentar penonton asli masuk antrean pakai nama, teks, dan avatar aslinya, dan gift asli memicu efeknya: 1 Skip · 10 Antre #1 · 30 Orang Dalam · 100 Party · 200 Kebakaran/Keroyok (bergantian) · 300 Culik · 500+ Gempa. Antrean mulai kosong, tanpa NPC.</p>
+    <p class="sub">Versi HTML mandiri ini disamakan dengan versi server terbaru <b>Versi nama lancar</b>: Mode Live potret full tegak normal, <b>Karyawan 0 · Magang 0</b> pas mulai, nama pelamar dibaca utuh Bahasa Indonesia (nggak dieja), kata kasar tetap bunyi, name tag di atas kepala, dan foto profil dari field <b>avatar</b> dipakai di name tag, antrean, feed, kartu pelamar, dan Top Giver. Bedanya cuma jalur datanya: <b>browser nyambung langsung ke ntfy.envs.net</b> topik yang sama lewat satu koneksi streaming yang tetap terbuka (bukan polling berulang — polling tiap 2–3 detik itu yang dulu bikin relay kena batas request HTTP 429 dan kelihatan kayak keblokir). Di Safari/browser <b>di luar webview Muse</b> jalur itu jalan; di dalam webview Muse koneksi keluarnya bisa diblokir, jadi buat live beneran buka HTML ini di Safari di luar Muse. Komentar penonton asli masuk antrean pakai nama, teks, dan avatar aslinya, dan gift asli memicu efeknya: 1 Skip · 10 Antre #1 · 30 Orang Dalam · 100 Party · 200 Kebakaran/Keroyok (bergantian) · 300 Culik · 500+ Gempa. Antrean mulai kosong, tanpa NPC.</p>
     <div class="ttmode" id="ttModeBox">
       <b>⬇ Satu file HTML mandiri — siap export</b>
       <ol>
         <li>Tekan tombol <b>Unduh file HTML mandiri</b> di bawah ini, simpan filenya ke <b>Files → Unduhan</b>. Isinya satu file utuh: 3D, suara tertanam, Mode Live, dan relay langsung semua di dalam file itu, nggak butuh folder assets.</li>
         <li>Buka file/link HTML ini <b>di Safari langsung, di luar Muse</b>. Kalau Safari iPhone nggak mau membuka file lokal dari Files, buka link/hosting HTML yang sama di Safari, lalu <b>Bagikan → Tambahkan ke Layar Utama</b> dan buka dari ikon di layar utama biar full-screen tanpa alamat browser kelihatan.</li>
         <li>Di Safari, cek panel ini dulu <b>sebelum live</b>: kotak <b>Relay langsung</b> harus <b>✓ tersambung</b> dan baris <b>Diagnostik relay</b> menunjukkan koneksi langsung ke ntfy.envs.net <b>berhasil</b>. Kalau errornya HTTP 429, itu batas request relay: tunggu saja, game nyambung lagi sendiri dengan jeda makin panjang — jangan refresh berulang. Kalau gagal terus di dalam Muse, pindah ke Safari dulu, jangan buang live.</li>
-        <li>Kalau diagnostiknya sudah berhasil: ketuk <b>KETUK UNTUK MULAI</b>, ketuk tombol besar <b>MODE LIVE — DIPUTAR 90° BUAT TIKTOK</b> di bawah panggung (game tampil miring, itu sengaja), nyalakan kunci rotasi iPhone, miringkan HP ke kanan (bagian atas HP di sebelah kanan), baru mulai <b>LIVE Mobile gaming</b> di TikTok dan izinkan berbagi layar. Penonton akan melihat game tegak potret; kalau terbalik, ketuk <b>⇄ Balik arah putar</b>.</li>
+        <li>Kalau diagnostiknya sudah berhasil: ketuk <b>KETUK UNTUK MULAI</b>, ketuk tombol besar <b>MODE LIVE — POTRET FULL</b> di bawah panggung (game tampil tegak normal memenuhi layar), pegang HP tegak potret, baru mulai <b>LIVE Mobile gaming</b> di TikTok dan izinkan berbagi layar.</li>
       </ol>
       <button type="button" id="ttDownload">⬇ Unduh file HTML mandiri (buat dibuka di Safari)</button>
       <p id="ttDownloadStatus">Satu file utuh, nggak butuh folder assets. Simpan ke Files, lalu buka di Safari di luar Muse.</p>
@@ -383,8 +362,8 @@
     <ol>
       <li>Buka HTML ini di <b>Safari di luar Muse</b>, ketuk <b>KETUK UNTUK MULAI</b> biar suaranya kebuka (matikan mode senyap iPhone).</li>
       <li>Cek kotak <b>Relay langsung</b> di atas: harus <b>✓ tersambung</b> dan baris <b>Diagnostik relay</b> menunjukkan koneksi langsung <b>berhasil</b>. Itu bukti datanya beneran sampai. Kalau gagal, error aslinya tertulis di baris diagnostik — jangan buang live dulu, screenshot baris itu.</li>
-      <li>Ketuk tombol besar <b>MODE LIVE — DIPUTAR 90° BUAT TIKTOK</b> tepat di bawah panggung: semua panel/menu hilang dan panggung potret 9:16 diputar 90° (tampil miring di HP tegak, itu sengaja). <b>Baru setelah itu</b> mulai live-nya — jangan mulai live dulu baru masuk Mode Live.</li>
-      <li><b>Kunci rotasi iPhone menyala</b> (ikon gembok + panah di Control Center), lalu <b>miringkan HP ke kanan</b> (bagian atas HP di sebelah kanan) supaya game yang diputar 90° jadi tegak. Buka TikTok → <b>+</b> → <b>LIVE</b> → <b>Mobile gaming</b> (berbagi layar), mulai live-nya, izinkan berbagi layar, lalu balik ke Safari/game ini dengan HP tetap miring. Penonton melihat game tegak potret walau TikTok memaksa landscape; kalau arahnya terbalik, ketuk <b>⇄ Balik arah putar</b> di Mode Live. Status berubah jadi <b>LIVE masuk ke game</b> begitu connector ngabarin live / komentar pertama masuk, dan penonton langsung antre dalam hitungan detik.</li>
+      <li>Ketuk tombol besar <b>MODE LIVE — POTRET FULL</b> tepat di bawah panggung: semua panel/menu hilang dan panggung tampil tegak normal potret full memenuhi layar. <b>Baru setelah itu</b> mulai live-nya — jangan mulai live dulu baru masuk Mode Live.</li>
+      <li>Pegang HP <b>tegak potret</b> seperti biasa. Buka TikTok → <b>+</b> → <b>LIVE</b> → <b>Mobile gaming</b> (berbagi layar), mulai live-nya, izinkan berbagi layar, lalu balik ke Safari/game ini dengan HP tetap tegak. Status berubah jadi <b>LIVE masuk ke game</b> begitu connector ngabarin live / komentar pertama masuk, dan penonton langsung antre dalam hitungan detik.</li>
       <li>Colok charger, Wi-Fi stabil, nyalakan <b>Jangan Ganggu</b>. Panel ini punya dua status terpisah: <b>Relay langsung</b> (browser berhasil mengambil data ntfy.envs.net atau nggak) dan <b>Status live</b> (live TikTok-nya kedeteksi atau belum).</li>
     </ol>
     <details>
@@ -432,7 +411,7 @@
   <section class="guide">
     <h2>Cara live kayak gini dari iPhone, tanpa PC</h2>
     <ol>
-      <li>Buka file/link HTML ini di <b>Safari di luar Muse</b>, ketuk <b>KETUK UNTUK MULAI</b>, dan cek kotak <b>Relay langsung</b> di panel TikTok LIVE di atas sudah <b>✓ tersambung</b>. Game mulai <b>tanpa NPC pelamar</b> — antrean kosong, <b>Karyawan 0 · Magang 0</b>, dan Pak Bambang menunggu komentar penonton asli. <b>Simulasi penonton otomatis (NPC)</b> di panel bawah cuma jalan kalau kamu nyalakan sendiri buat tes. Terus ketuk tombol besar <b>MODE LIVE — DIPUTAR 90° BUAT TIKTOK</b> di bawah panggung supaya yang tayang cuma panggung potret 9:16 yang diputar 90°, nyalakan kunci rotasi iPhone, miringkan HP ke kanan (bagian atas HP di sebelah kanan), baru mulai live Mobile gaming di TikTok — penonton melihatnya tegak potret.</li>
+      <li>Buka file/link HTML ini di <b>Safari di luar Muse</b>, ketuk <b>KETUK UNTUK MULAI</b>, dan cek kotak <b>Relay langsung</b> di panel TikTok LIVE di atas sudah <b>✓ tersambung</b>. Game mulai <b>tanpa NPC pelamar</b> — antrean kosong, <b>Karyawan 0 · Magang 0</b>, dan Pak Bambang menunggu komentar penonton asli. <b>Simulasi penonton otomatis (NPC)</b> di panel bawah cuma jalan kalau kamu nyalakan sendiri buat tes. Terus ketuk tombol besar <b>MODE LIVE — POTRET FULL</b> di bawah panggung supaya yang tayang cuma panggung tegak normal potret full, pegang HP tegak potret, baru mulai live Mobile gaming di TikTok.</li>
       <li>Buka TikTok, ketuk <b>+</b> → <b>LIVE</b> → pilih mode <b>Mobile gaming</b> (berbagi layar). Akunmu harus sudah punya akses live dan mode ini harus muncul di akunmu.</li>
       <li>Izinkan berbagi layar, lalu balik ke Safari/game ini. Penonton akan melihat Pak Bambang full-screen potret.</li>
       <li>Panel <b>TikTok LIVE beneran</b> di atas menerima komentar &amp; gift penonton asli lewat relay langsung ntfy.envs.net pas kamu live — pastikan dulu baris Diagnostik relay-nya menunjukkan koneksi langsung berhasil sebelum mulai live. Kalau relay-nya lagi nggak masuk, kamu masih bisa ketikkan komentar terpilih ke panel simulasi (keluar sebentar dari Mode Live) atau nyalakan sendiri simulasi penonton otomatis (NPC) buat mengisi antrean. Buat gift simulasi Skip, Antre #1, dan Orang Dalam, ketik dulu nama pengirim + komentar/jawabannya secara manual, baru tekan tombol gift-nya—teks itu yang dipakai, bukan jawaban otomatis.</li>
@@ -710,27 +689,8 @@ function dispatchResizeSoon(){
   setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},120);
   setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},320);
 }
-function fitRotatedStage(){
-  if(!document.body.classList.contains('live'))return;
-  var stage=document.getElementById('stage');
-  if(!stage||!stage.offsetWidth||!stage.offsetHeight)return;
-  var wrap=stage.parentElement;
-  var vw=(wrap&&wrap.clientWidth)||window.innerWidth;
-  var vh=(wrap&&wrap.clientHeight)||window.innerHeight;
-  var s=Math.min(vw/stage.offsetHeight,vh/stage.offsetWidth);
-  if(isFinite(s)&&s>0)document.body.style.setProperty('--live-rot-scale',String(s));
-}
-function fitRotatedStageSoon(){
-  fitRotatedStage();
-  if(window.requestAnimationFrame)requestAnimationFrame(fitRotatedStage);
-  setTimeout(fitRotatedStage,120);
-  setTimeout(fitRotatedStage,350);
-}
-window.addEventListener('resize',fitRotatedStageSoon);
-window.addEventListener('orientationchange',fitRotatedStageSoon);
 function enterLiveMode(){
   document.body.classList.add('live');
-  fitRotatedStageSoon();
   window.scrollTo(0,0);
   try{
     var el=document.documentElement;
@@ -761,13 +721,8 @@ function exitLiveMode(){
 }
 var liveBtn=document.getElementById('liveBtn');
 var exitLiveBtn=document.getElementById('exitLive');
-var flipLiveBtn=document.getElementById('flipLive');
 if(liveBtn)liveBtn.addEventListener('click',enterLiveMode);
 if(exitLiveBtn)exitLiveBtn.addEventListener('click',exitLiveMode);
-if(flipLiveBtn)flipLiveBtn.addEventListener('click',function(){
-  document.body.classList.toggle('live-rot-flip');
-  fitRotatedStageSoon();
-});
 
 /* ===== Unduh salinan HTML mandiri yang bersih =====
    Halaman ini sudah satu file utuh. Tombol unduh menyalin DOM
@@ -781,7 +736,7 @@ function setText(root,selector,text){
 }
 function resetClone(clone){
   var body=clone.querySelector('body');
-  if(body){body.classList.remove('live');body.classList.remove('live-rot-flip');body.removeAttribute('style');}
+  if(body){body.classList.remove('live');body.removeAttribute('style');}
   var stage=clone.querySelector('#stage');
   if(stage)stage.className='stage';
   setText(clone,'#stKaryawan','0');
@@ -846,7 +801,7 @@ function resetClone(clone){
   var voiceBtn=clone.querySelector('#voiceBtn');
   if(voiceBtn){voiceBtn.setAttribute('aria-pressed','true');voiceBtn.textContent='🔊 Suara HRD + pelamar';}
   var clonedLiveBtn=clone.querySelector('#liveBtn');
-  if(clonedLiveBtn){clonedLiveBtn.className='modelive';clonedLiveBtn.textContent='📱 MODE LIVE — DIPUTAR 90° BUAT TIKTOK';}
+  if(clonedLiveBtn){clonedLiveBtn.className='modelive';clonedLiveBtn.textContent='📱 MODE LIVE — POTRET FULL';}
   var clonedExit=clone.querySelector('#exitLive');
   if(clonedExit)clonedExit.removeAttribute('style');
   var audio=clone.querySelector('#bambangAudio');
