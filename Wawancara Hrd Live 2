@@ -84,11 +84,6 @@
     display:flex;align-items:center;gap:6px;animation:pop .3s ease;max-width:100%}
   .feed .fav{flex:none;width:20px;height:20px;border-radius:50%;overflow:hidden}
   .feed .fav svg{display:block;width:100%;height:100%}
-  .likebtn{position:absolute;z-index:31; /* di atas overlay mulai, biar tetap bisa diketuk */right:12px;bottom:14px;width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.7);
-    background:linear-gradient(180deg,#fe2c55,#c81e42);display:grid;place-items:center;box-shadow:0 10px 22px rgba(0,0,0,.4)}
-  .likebtn:active{transform:scale(.92)}
-  .heart{position:absolute;z-index:6;right:26px;bottom:70px;font-size:24px;pointer-events:none;animation:heartup 2.6s ease-out forwards}
-  @keyframes heartup{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx,0),-240px) scale(1.25) rotate(14deg);opacity:0}}
   .giftbanner{position:absolute;z-index:7;left:50%;top:16%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;
     max-width:92%;text-align:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:19px;color:#fff;
     background:linear-gradient(180deg,rgba(88,28,135,.95),rgba(59,7,100,.95));border:2.5px solid var(--gold);border-radius:16px;
@@ -219,10 +214,8 @@
   .applicant{top:112px;left:8px;max-width:64%}
   .dialog{left:8px;right:8px;bottom:102px;min-height:76px;padding:9px 12px 11px}
   .dialog .line{font-size:15px}
-  .feed{left:8px;bottom:10px;max-width:calc(100% - 84px)}
+  .feed{left:8px;bottom:10px;max-width:calc(100% - 16px)}
   .feed div{font-size:11.5px;padding:3px 8px 3px 4px}
-  .likebtn{right:10px;bottom:12px;width:48px;height:48px}
-  .heart{right:22px;bottom:66px}
   /* overlay mulai di atas, subtitle Pak Bambang tetap kelihatan di bawah */
   .startoverlay{justify-content:flex-start;padding:14% 20px 20px}
   .startoverlay .big{font-size:26px;padding:12px 20px}
@@ -237,7 +230,7 @@
     padding:6px 12px;min-height:36px;font-size:12.5px;opacity:.9;border-radius:999px}
   /* ===== Tombol mulai HARUS bisa diketuk (fix 2026-12-13) =====
      Kan: 'malah gak bisa di ketuk' setelah layout potret. Overlay
-     dipaksa paling atas di panggung (di atas tombol love z31),
+     dipaksa paling atas di panggung,
      semua lapisan info di bawahnya tidak menangkap ketukan, teks
      di dalam tombol bukan target terpisah, dan tombol besarnya
      tidak lagi memudar (animasi pulse lama menurunkan opacity ke
@@ -280,10 +273,30 @@
   @media (orientation:landscape){
     body.live .stage{width:calc(100dvh*9/16);height:100dvh}
   }
+  /* ===== Mode Live DIPUTAR 90 derajat (2026-12-13) =====
+     TikTok Mobile gaming memaksa stream landscape, jadi game potret
+     tampil miring ke penonton. Di Mode Live panggung diputar -90
+     derajat: di HP tegak game kelihatan miring (sengaja), lalu kan
+     memiringkan HP ke kanan (atas HP di kanan, kunci rotasi menyala)
+     dan penonton melihat game tegak potret memenuhi tinggi stream.
+     Skala dihitung JS (--live-rot-scale) supaya seluruh panggung
+     hasil putaran pas di layar, tidak ada yang kepotong, dan tata
+     letak di dalam panggung tetap ukuran potret aslinya.
+     Kalau arah miringnya kebalik, tombol Balik arah memutar +90. */
+  body.live .stage{transform:rotate(-90deg) scale(var(--live-rot-scale,.5625))}
+  body.live-rot-flip .stage{transform:rotate(90deg) scale(var(--live-rot-scale,.5625))}
+  .fliplive{display:none}
+  body.live .exitlive,body.live .fliplive{display:block;position:fixed;z-index:60;
+    left:-44px;width:150px;margin:0;padding:4px 10px;min-height:30px;
+    font-size:11px;font-weight:900;opacity:.55;border-radius:999px;
+    border:1.5px solid var(--line);background:#121a48;color:#fff;
+    transform:rotate(-90deg)}
+  body.live .exitlive{top:72px}
+  body.live .fliplive{top:238px}
+  body.live-rot-flip .exitlive,body.live-rot-flip .fliplive{transform:rotate(90deg)}
 
   html{touch-action:manipulation}
   body.live .panel,body.live .guide,body.live .tiktok{display:none}
-  .likebtn{z-index:55}
   .errbox{z-index:60}
   @media (max-width:430px){.ttstatus{max-width:64%;font-size:10px;padding-left:8px;padding-right:8px}.queuebar{font-size:10px}}
   @media (prefers-reduced-motion:reduce){.modelive{transition:none}}
@@ -319,9 +332,6 @@
         <div class="line" id="dialogLine">Selamat datang di PT. Lembur Terus, saya Pak Bambang dari HRD, yang mau kerja komentar sekarang, soal gaji kita bahas belakangan atuh!</div>
       </div>
       <div class="feed" id="feed"></div>
-      <button class="likebtn" id="likeBtn" aria-label="Kirim love">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-      </button>
       <div class="giftbanner" id="giftBanner"></div>
       <div class="fx" id="fx"></div>
       <button class="startoverlay" id="startOverlay" type="button">
@@ -330,21 +340,22 @@
       </button>
     </div>
   </section>
-  <button class="modelive" id="liveBtn" type="button">📱 MODE LIVE — POTRET PENUH 9:16</button>
-  <p class="livehint" id="liveHint">Biar penonton lihat <b>POTRET</b>, bukan landscape: <b>1)</b> ketuk <b>MODE LIVE</b> di atas, <b>2)</b> baru mulai live <b>Mobile gaming</b> di TikTok, <b>3)</b> HP tetap <b>tegak</b> dan <b>kunci rotasi iPhone menyala</b> (ikon gembok + panah di Control Center). Jangan miringkan HP pas mulai live.</p>
+  <button class="modelive" id="liveBtn" type="button">📱 MODE LIVE — DIPUTAR 90° BUAT TIKTOK</button>
+  <p class="livehint" id="liveHint">TikTok memaksa landscape, jadi game-nya <b>diputar 90°</b> biar penonton lihat <b>tegak potret</b>: <b>1)</b> ketuk <b>MODE LIVE</b> di atas (game tampil miring, itu sengaja), <b>2)</b> <b>kunci rotasi iPhone menyala</b> (ikon gembok + panah di Control Center), <b>3)</b> <b>miringkan HP ke kanan</b> — bagian atas HP di sebelah kanan, <b>4)</b> baru mulai live <b>Mobile gaming</b> di TikTok. Kalau di penonton malah terbalik, ketuk tombol <b>⇄ Balik arah</b> di Mode Live.</p>
   <button class="exitlive" id="exitLive" type="button">✕ Keluar mode live</button>
+  <button class="fliplive" id="flipLive" type="button">⇄ Balik arah putar</button>
 
 
   <section class="tiktok" id="ttPanel">
     <h2>📺 TikTok LIVE beneran</h2>
-    <p class="sub">Versi HTML mandiri ini disamakan dengan versi server terbaru <b>Versi nama lancar</b>: potret 9:16 Mode Live, <b>Karyawan 0 · Magang 0</b> pas mulai, nama pelamar dibaca utuh Bahasa Indonesia (nggak dieja), kata kasar tetap bunyi, name tag di atas kepala, dan foto profil dari field <b>avatar</b> dipakai di name tag, antrean, feed, kartu pelamar, dan Top Giver. Bedanya cuma jalur datanya: <b>browser langsung polling ke ntfy.envs.net</b> topik yang sama tiap 2–3 detik. Di Safari/browser <b>di luar webview Muse</b> jalur itu jalan; di dalam webview Muse koneksi keluarnya bisa diblokir, jadi buat live beneran buka HTML ini di Safari di luar Muse. Komentar penonton asli masuk antrean pakai nama, teks, dan avatar aslinya, dan gift asli memicu efeknya: 1 Skip · 10 Antre #1 · 30 Orang Dalam · 100 Party · 200 Kebakaran/Keroyok (bergantian) · 300 Culik · 500+ Gempa. Antrean mulai kosong, tanpa NPC.</p>
+    <p class="sub">Versi HTML mandiri ini disamakan dengan versi server terbaru <b>Versi nama lancar</b>: potret 9:16 Mode Live, <b>Karyawan 0 · Magang 0</b> pas mulai, nama pelamar dibaca utuh Bahasa Indonesia (nggak dieja), kata kasar tetap bunyi, name tag di atas kepala, dan foto profil dari field <b>avatar</b> dipakai di name tag, antrean, feed, kartu pelamar, dan Top Giver. Bedanya cuma jalur datanya: <b>browser nyambung langsung ke ntfy.envs.net</b> topik yang sama lewat satu koneksi streaming yang tetap terbuka (bukan polling berulang — polling tiap 2–3 detik itu yang dulu bikin relay kena batas request HTTP 429 dan kelihatan kayak keblokir). Di Safari/browser <b>di luar webview Muse</b> jalur itu jalan; di dalam webview Muse koneksi keluarnya bisa diblokir, jadi buat live beneran buka HTML ini di Safari di luar Muse. Komentar penonton asli masuk antrean pakai nama, teks, dan avatar aslinya, dan gift asli memicu efeknya: 1 Skip · 10 Antre #1 · 30 Orang Dalam · 100 Party · 200 Kebakaran/Keroyok (bergantian) · 300 Culik · 500+ Gempa. Antrean mulai kosong, tanpa NPC.</p>
     <div class="ttmode" id="ttModeBox">
       <b>⬇ Satu file HTML mandiri — siap export</b>
       <ol>
         <li>Tekan tombol <b>Unduh file HTML mandiri</b> di bawah ini, simpan filenya ke <b>Files → Unduhan</b>. Isinya satu file utuh: 3D, suara tertanam, Mode Live, dan relay langsung semua di dalam file itu, nggak butuh folder assets.</li>
         <li>Buka file/link HTML ini <b>di Safari langsung, di luar Muse</b>. Kalau Safari iPhone nggak mau membuka file lokal dari Files, buka link/hosting HTML yang sama di Safari, lalu <b>Bagikan → Tambahkan ke Layar Utama</b> dan buka dari ikon di layar utama biar full-screen tanpa alamat browser kelihatan.</li>
-        <li>Di Safari, cek panel ini dulu <b>sebelum live</b>: kotak <b>Relay langsung</b> harus <b>✓ tersambung</b> dan baris <b>Diagnostik relay</b> menunjukkan polling langsung ke ntfy.envs.net <b>berhasil</b>. Kalau masih gagal beruntun, kemungkinan kamu masih di dalam webview yang memblokir — jangan buang live, pindah ke Safari dulu.</li>
-        <li>Kalau diagnostiknya sudah berhasil: ketuk <b>KETUK UNTUK MULAI</b>, ketuk tombol besar <b>MODE LIVE — POTRET PENUH 9:16</b> di bawah panggung, nyalakan kunci rotasi iPhone, HP tetap tegak, baru mulai <b>LIVE Mobile gaming</b> di TikTok dan izinkan berbagi layar.</li>
+        <li>Di Safari, cek panel ini dulu <b>sebelum live</b>: kotak <b>Relay langsung</b> harus <b>✓ tersambung</b> dan baris <b>Diagnostik relay</b> menunjukkan koneksi langsung ke ntfy.envs.net <b>berhasil</b>. Kalau errornya HTTP 429, itu batas request relay: tunggu saja, game nyambung lagi sendiri dengan jeda makin panjang — jangan refresh berulang. Kalau gagal terus di dalam Muse, pindah ke Safari dulu, jangan buang live.</li>
+        <li>Kalau diagnostiknya sudah berhasil: ketuk <b>KETUK UNTUK MULAI</b>, ketuk tombol besar <b>MODE LIVE — DIPUTAR 90° BUAT TIKTOK</b> di bawah panggung (game tampil miring, itu sengaja), nyalakan kunci rotasi iPhone, miringkan HP ke kanan (bagian atas HP di sebelah kanan), baru mulai <b>LIVE Mobile gaming</b> di TikTok dan izinkan berbagi layar. Penonton akan melihat game tegak potret; kalau terbalik, ketuk <b>⇄ Balik arah putar</b>.</li>
       </ol>
       <button type="button" id="ttDownload">⬇ Unduh file HTML mandiri (buat dibuka di Safari)</button>
       <p id="ttDownloadStatus">Satu file utuh, nggak butuh folder assets. Simpan ke Files, lalu buka di Safari di luar Muse.</p>
@@ -352,7 +363,7 @@
     <div class="ttbox waiting" id="ttBrokerBox">
       <span class="dot"></span>
       <div><b id="ttBrokerText">Relay langsung: lagi menyambung ke ntfy.envs.net…</b>
-      <p id="ttBrokerDetail">Browser lagi polling langsung ke ntfy.envs.net topik hrd-live-8ad7c8c0 tiap 2–3 detik. Status ini cuma jadi ✓ kalau data relay benar-benar berhasil diambil — bukan sekadar koneksi terbuka. Terpisah dari status live di bawah.</p></div>
+      <p id="ttBrokerDetail">Browser lagi membuka satu koneksi streaming langsung ke ntfy.envs.net topik hrd-live-8ad7c8c0. Status ini cuma jadi ✓ kalau koneksi relay benar-benar terbuka/berhasil mengambil data. Terpisah dari status live di bawah.</p></div>
     </div>
     <div class="ttbox" id="ttBox">
       <span class="dot"></span>
@@ -360,20 +371,20 @@
       <p id="ttStatusDetail">Belum ada kabar live dari connector. Ketuk KETUK UNTUK MULAI di panggung dulu biar suaranya kebuka, terus mulai LIVE Mobile gaming di TikTok.</p></div>
     </div>
     <label for="ttUrl">Jalur relay langsung dari browser — ntfy.envs.net (otomatis, nggak usah diubah)</label>
-    <input id="ttUrl" value="https://ntfy.envs.net/hrd-live-8ad7c8c0/json?poll=1" readonly autocomplete="off" autocapitalize="none" spellcheck="false">
+    <input id="ttUrl" value="https://ntfy.envs.net/hrd-live-8ad7c8c0/sse" readonly autocomplete="off" autocapitalize="none" spellcheck="false">
     <div class="ttbtns">
       <button type="button" id="ttConnect" disabled>▶ Sambungkan</button>
       <button type="button" id="ttDisconnect">✕ Putuskan</button>
     </div>
     <p class="ttcounts" id="ttCounts">Komentar asli masuk: 0 · Gift asli masuk: 0</p>
     <p class="ttcounts" id="ttLastMsg" style="color:#a5f3fc">Pesan terakhir dari relay: belum ada.</p>
-    <p class="ttcounts" id="ttDiag" style="color:#fda4af">Diagnostik relay: polling langsung ke ntfy.envs.net belum dicoba.</p>
+    <p class="ttcounts" id="ttDiag" style="color:#fda4af">Diagnostik relay: koneksi streaming langsung ke ntfy.envs.net belum dicoba.</p>
     <h2 style="font-size:16px;margin-top:16px">Cara live dari iPhone (Mobile gaming)</h2>
     <ol>
       <li>Buka HTML ini di <b>Safari di luar Muse</b>, ketuk <b>KETUK UNTUK MULAI</b> biar suaranya kebuka (matikan mode senyap iPhone).</li>
-      <li>Cek kotak <b>Relay langsung</b> di atas: harus <b>✓ tersambung</b> dan baris <b>Diagnostik relay</b> menunjukkan polling langsung <b>berhasil</b>. Itu bukti datanya beneran sampai. Kalau gagal, error aslinya tertulis di baris diagnostik — jangan buang live dulu, screenshot baris itu.</li>
-      <li>Ketuk tombol besar <b>MODE LIVE — POTRET PENUH 9:16</b> tepat di bawah panggung: semua panel/menu hilang dan panggung potret 9:16 memenuhi layar. <b>Baru setelah itu</b> mulai live-nya — jangan mulai live dulu baru masuk Mode Live, nanti penonton keburu lihat landscape.</li>
-      <li>HP tetap <b>tegak</b> dan <b>kunci rotasi iPhone menyala</b> (ikon gembok + panah di Control Center), lalu buka TikTok → <b>+</b> → <b>LIVE</b> → <b>Mobile gaming</b> (berbagi layar), mulai live-nya, izinkan berbagi layar, lalu balik ke Safari/game ini. Jangan miringkan HP pas mulai live, biar penonton tetap lihat potret. Status berubah jadi <b>LIVE masuk ke game</b> begitu connector ngabarin live / komentar pertama masuk, dan penonton langsung antre dalam hitungan detik.</li>
+      <li>Cek kotak <b>Relay langsung</b> di atas: harus <b>✓ tersambung</b> dan baris <b>Diagnostik relay</b> menunjukkan koneksi langsung <b>berhasil</b>. Itu bukti datanya beneran sampai. Kalau gagal, error aslinya tertulis di baris diagnostik — jangan buang live dulu, screenshot baris itu.</li>
+      <li>Ketuk tombol besar <b>MODE LIVE — DIPUTAR 90° BUAT TIKTOK</b> tepat di bawah panggung: semua panel/menu hilang dan panggung potret 9:16 diputar 90° (tampil miring di HP tegak, itu sengaja). <b>Baru setelah itu</b> mulai live-nya — jangan mulai live dulu baru masuk Mode Live.</li>
+      <li><b>Kunci rotasi iPhone menyala</b> (ikon gembok + panah di Control Center), lalu <b>miringkan HP ke kanan</b> (bagian atas HP di sebelah kanan) supaya game yang diputar 90° jadi tegak. Buka TikTok → <b>+</b> → <b>LIVE</b> → <b>Mobile gaming</b> (berbagi layar), mulai live-nya, izinkan berbagi layar, lalu balik ke Safari/game ini dengan HP tetap miring. Penonton melihat game tegak potret walau TikTok memaksa landscape; kalau arahnya terbalik, ketuk <b>⇄ Balik arah putar</b> di Mode Live. Status berubah jadi <b>LIVE masuk ke game</b> begitu connector ngabarin live / komentar pertama masuk, dan penonton langsung antre dalam hitungan detik.</li>
       <li>Colok charger, Wi-Fi stabil, nyalakan <b>Jangan Ganggu</b>. Panel ini punya dua status terpisah: <b>Relay langsung</b> (browser berhasil mengambil data ntfy.envs.net atau nggak) dan <b>Status live</b> (live TikTok-nya kedeteksi atau belum).</li>
     </ol>
     <details>
@@ -383,13 +394,13 @@
 {"type":"gift","uniqueId":"nama_pengirim","nickname":"Nama Tampilan","giftName":"Rose","diamondCount":1,"repeatCount":1,"avatar":"https://…/foto-profil.jpg"}
 {"type":"like","uniqueId":"nama_penonton","avatar":"https://…/foto-profil.jpg"}
 {"type":"follow","uniqueId":"nama_penonton","avatar":"https://…/foto-profil.jpg"}</code>
-      <p class="sub" style="margin:8px 0 0">Nama juga boleh dikirim sebagai <b>nickname/username</b>, teks sebagai <b>text/message</b>, koin sebagai <b>coins/coinCount</b>, dan foto profil sebagai <b>avatar/avatarUrl/profilePictureUrl</b>. Event diterbitkan connector ke relay <b>ntfy.envs.net</b> topik <b>hrd-live-8ad7c8c0</b>; <b>browser game ini langsung</b> yang polling ke sana tiap 2–3 detik dan event yang sama cuma diproses sekali. Gift combo (repeatEnd:false) ditunggu sampai selesai biar efeknya nggak dobel. Buat Skip/Antre #1/Orang Dalam, teks pelamarnya pakai komentar terakhir pengirim gift itu kalau ada.</p>
+      <p class="sub" style="margin:8px 0 0">Nama juga boleh dikirim sebagai <b>nickname/username</b>, teks sebagai <b>text/message</b>, koin sebagai <b>coins/coinCount</b>, dan foto profil sebagai <b>avatar/avatarUrl/profilePictureUrl</b>. Event diterbitkan connector ke relay <b>ntfy.envs.net</b> topik <b>hrd-live-8ad7c8c0</b>; <b>browser game ini langsung</b> yang nyambung ke sana lewat satu koneksi streaming dan event yang sama cuma diproses sekali. Gift combo (repeatEnd:false) ditunggu sampai selesai biar efeknya nggak dobel. Buat Skip/Antre #1/Orang Dalam, teks pelamarnya pakai komentar terakhir pengirim gift itu kalau ada.</p>
     </details>
   </section>
 
   <section class="panel">
     <h2>Komentar penonton</h2>
-    <p class="sub">Ketik lamaran kayak penonton live: karakternya antre <b>di jalan luar gedung</b>, kamera menyorot gedungnya (tembok depan + atap), mengikuti dia masuk lewat <b>pintu depan</b>, menyorot muka &amp; badannya full, lalu mundur sedikit biar pelamar &amp; HRD kelihatan berdua pas ngobrol. Gift <b>Skip</b> bikin yang lagi wawancara langsung lenyap dan pengirim gift langsung masuk — tapi yang masuk pakai Skip bisa di-skip lagi. Gift <b>Antre #1</b> dapat badge <b>#1</b> di atas namanya dan <b>nggak bisa di-skip gift 1 koin</b>, cuma bisa diganti gift di atas 10 koin (Orang Dalam). Yang <b>ngomong kasar dipukul Pak Bambang sampai bonyok</b> 👊. Yang <b>diterima/magang</b> masuk lewat pintu samping ke ruang <b>KANTOR — Penerimaan Karyawan</b>, bukan keluar ke jalan. Gift <b>Party</b>, <b>Keroyok</b>, dan <b>Culik</b> bikin kamera fokus ke animasinya dulu, baru balik ke pelamar setelah selesai. Gift spesial <b>🌋 Gempa 500 koin</b> bikin karyawan dan pelamar kabur semua ke jalan, kantornya rubuh, lalu berdiri lagi dan wawancara lanjut. Empat karakter di komputer kanan-kiri HRD adalah <b>Top Giver #1–#4</b>—namanya berubah mengikuti total gift, dan <b>#1</b> dapat mahkota di atas name tag plus efek emas. Party diiringi <b>musik dangdut</b>, Kebakaran pakai <b>alarm</b>, dan Culik pakai <b>musik tegang</b>.</p>
+    <p class="sub">Ketik lamaran kayak penonton live: karakternya antre <b>di jalan luar gedung</b>, kamera menyorot gedungnya (tembok depan + atap), mengikuti dia masuk lewat <b>pintu depan</b>, menyorot muka &amp; badannya full, lalu mundur sedikit biar pelamar &amp; HRD kelihatan berdua pas ngobrol. Gift <b>Skip</b> bikin yang lagi wawancara langsung lenyap dan pengirim gift langsung masuk — tapi yang masuk pakai Skip bisa di-skip lagi. Gift <b>Antre #1</b> dapat badge <b>#1</b> di atas namanya dan <b>nggak bisa di-skip gift 1 koin</b>, cuma bisa diganti gift di atas 10 koin (Orang Dalam). Yang <b>ngomong kasar dipukul Pak Bambang sampai bonyok</b> 👊. Komentar <b>singkat nggak jelas</b> (kayak “p” atau “apaan”) bikin Pak Bambang ngamuk, pelamarnya <b>ditendang dan ditolak</b> 🦵. Yang <b>diterima/magang</b> masuk lewat pintu samping ke ruang <b>KANTOR — Penerimaan Karyawan</b>, bukan keluar ke jalan. Gift <b>Party</b>, <b>Keroyok</b>, dan <b>Culik</b> bikin kamera fokus ke animasinya dulu, baru balik ke pelamar setelah selesai. Gift spesial <b>🌋 Gempa 500 koin</b> bikin karyawan dan pelamar kabur semua ke jalan, kantornya rubuh, lalu berdiri lagi dan wawancara lanjut. Empat karakter di komputer kanan-kiri HRD adalah <b>Top Giver #1–#4</b>—namanya berubah mengikuti total gift, dan <b>#1</b> dapat mahkota di atas name tag plus efek emas. Party diiringi <b>musik dangdut</b>, Kebakaran pakai <b>alarm</b>, dan Culik pakai <b>musik tegang</b>.</p>
     <form class="row" id="lamarForm">
       <input id="nama" maxlength="18" placeholder="Nama penonton" autocomplete="off" aria-label="Nama penonton atau pengirim gift">
       <input id="lamaran" maxlength="90" placeholder="Komentar/jawaban bebas…" autocomplete="off" aria-label="Komentar atau jawaban manual">
@@ -421,153 +432,204 @@
   <section class="guide">
     <h2>Cara live kayak gini dari iPhone, tanpa PC</h2>
     <ol>
-      <li>Buka file/link HTML ini di <b>Safari di luar Muse</b>, ketuk <b>KETUK UNTUK MULAI</b>, dan cek kotak <b>Relay langsung</b> di panel TikTok LIVE di atas sudah <b>✓ tersambung</b>. Game mulai <b>tanpa NPC pelamar</b> — antrean kosong, <b>Karyawan 0 · Magang 0</b>, dan Pak Bambang menunggu komentar penonton asli. <b>Simulasi penonton otomatis (NPC)</b> di panel bawah cuma jalan kalau kamu nyalakan sendiri buat tes. Terus ketuk tombol besar <b>MODE LIVE — POTRET PENUH 9:16</b> di bawah panggung supaya yang tayang cuma panggung potret 9:16 memenuhi layar, baru mulai live Mobile gaming di TikTok dengan HP tetap tegak dan kunci rotasi iPhone menyala.</li>
+      <li>Buka file/link HTML ini di <b>Safari di luar Muse</b>, ketuk <b>KETUK UNTUK MULAI</b>, dan cek kotak <b>Relay langsung</b> di panel TikTok LIVE di atas sudah <b>✓ tersambung</b>. Game mulai <b>tanpa NPC pelamar</b> — antrean kosong, <b>Karyawan 0 · Magang 0</b>, dan Pak Bambang menunggu komentar penonton asli. <b>Simulasi penonton otomatis (NPC)</b> di panel bawah cuma jalan kalau kamu nyalakan sendiri buat tes. Terus ketuk tombol besar <b>MODE LIVE — DIPUTAR 90° BUAT TIKTOK</b> di bawah panggung supaya yang tayang cuma panggung potret 9:16 yang diputar 90°, nyalakan kunci rotasi iPhone, miringkan HP ke kanan (bagian atas HP di sebelah kanan), baru mulai live Mobile gaming di TikTok — penonton melihatnya tegak potret.</li>
       <li>Buka TikTok, ketuk <b>+</b> → <b>LIVE</b> → pilih mode <b>Mobile gaming</b> (berbagi layar). Akunmu harus sudah punya akses live dan mode ini harus muncul di akunmu.</li>
       <li>Izinkan berbagi layar, lalu balik ke Safari/game ini. Penonton akan melihat Pak Bambang full-screen potret.</li>
-      <li>Panel <b>TikTok LIVE beneran</b> di atas menerima komentar &amp; gift penonton asli lewat relay langsung ntfy.envs.net pas kamu live — pastikan dulu baris Diagnostik relay-nya menunjukkan polling langsung berhasil sebelum mulai live. Kalau relay-nya lagi nggak masuk, kamu masih bisa ketikkan komentar terpilih ke panel simulasi (keluar sebentar dari Mode Live) atau nyalakan sendiri simulasi penonton otomatis (NPC) buat mengisi antrean. Buat gift simulasi Skip, Antre #1, dan Orang Dalam, ketik dulu nama pengirim + komentar/jawabannya secara manual, baru tekan tombol gift-nya—teks itu yang dipakai, bukan jawaban otomatis.</li>
+      <li>Panel <b>TikTok LIVE beneran</b> di atas menerima komentar &amp; gift penonton asli lewat relay langsung ntfy.envs.net pas kamu live — pastikan dulu baris Diagnostik relay-nya menunjukkan koneksi langsung berhasil sebelum mulai live. Kalau relay-nya lagi nggak masuk, kamu masih bisa ketikkan komentar terpilih ke panel simulasi (keluar sebentar dari Mode Live) atau nyalakan sendiri simulasi penonton otomatis (NPC) buat mengisi antrean. Buat gift simulasi Skip, Antre #1, dan Orang Dalam, ketik dulu nama pengirim + komentar/jawabannya secara manual, baru tekan tombol gift-nya—teks itu yang dipakai, bukan jawaban otomatis.</li>
       <li>Colok charger, pakai Wi-Fi stabil, dan nyalakan <b>Jangan Ganggu</b> biar notifikasi pribadi nggak ikut tayang.</li>
     </ol>
-    <p class="guide-note">Catatan jujur: halaman ini sendiri nggak membaca TikTok langsung — komentar &amp; gift asli ditangkap connector, diteruskan ke relay ntfy.envs.net, lalu <b>browser game ini langsung</b> yang polling ke relay itu. Jalur langsung ini jalan di Safari/browser di luar webview Muse; di dalam webview Muse koneksi keluarnya bisa diblokir. Kalau relay/connector lagi mati, kotak Relay langsung dan baris Diagnostik relay akan bilang apa adanya, dan mode simulasi manual tetap jalan.</p>
+    <p class="guide-note">Catatan jujur: halaman ini sendiri nggak membaca TikTok langsung — komentar &amp; gift asli ditangkap connector, diteruskan ke relay ntfy.envs.net, lalu <b>browser game ini langsung</b> yang nyambung streaming ke relay itu. Jalur langsung ini jalan di Safari/browser di luar webview Muse; di dalam webview Muse koneksi keluarnya bisa diblokir. Kalau relay/connector lagi mati, kotak Relay langsung dan baris Diagnostik relay akan bilang apa adanya, dan mode simulasi manual tetap jalan.</p>
   </section>
 </div>
 <script>/* Relay langsung + ketuk mulai + Mode Live + unduh HTML mandiri. Script kecil ini sengaja jalan sebelum three.js dan game besar di bawah. */
 (function(){
 "use strict";
 /* ===== Relay langsung dari browser ke ntfy.envs.net =====
-   Topik yang sama dengan versi server. Browser polling JSON
-   tiap kali game memanggil window.__hrdPollEvents(since).
-   Di Safari/browser di luar webview Muse jalur ini jalan;
-   di dalam webview Muse fetch keluar bisa diblokir dan error
-   aslinya diteruskan ke panel diagnostik game. */
+   Topik yang sama dengan versi server.
+   PERBAIKAN "relay keblokir / nggak bisa connect" (kan 2026-12-14):
+   cara lama polling JSON tiap 2,5 detik + percobaan ulang = 120+
+   request per 5 menit, padahal ntfy.envs.net membatasi 60 request
+   per 5 menit per IP (HTTP 429 "limit reached: too many requests").
+   Jadi relay-nya bukan diblokir web, tapi kena batas request gara-gara
+   polling-nya sendiri, lalu gagal terus karena tetap dihantam tiap
+   beberapa detik. Sekarang browser membuka SATU koneksi streaming
+   (Server-Sent Events) yang tetap terbuka: event komentar/gift
+   didorong relay begitu datang, tanpa polling berulang. Kalau koneksi
+   putus, nyambung lagi dengan jeda yang makin panjang (3 detik naik
+   sampai 60 detik), bukan menghantam terus. Cadangan terakhir kalau
+   streaming tidak jalan: ambil data sekali per 20 detik saja, dan
+   kalau kena HTTP 429 berhenti dulu 60 detik.
+   Game di bawah tetap memanggil window.__hrdPollEvents(since) tiap
+   2,5 detik, tapi itu sekarang cuma mengambil event yang sudah
+   terkumpul di memori halaman — tidak ada request jaringan baru. */
 var RELAY_HOST='ntfy.envs.net';
 var RELAY_TOPIC='hrd-live-8ad7c8c0';
-var ATTEMPT_TIMEOUT_MS=4000;
-var RETRY_DELAY_MS=250;
-var CACHE_FRESH_MS=1500;
-var CACHE_MAX_AGE_MS=120000;
-var FAIL_COOLDOWN_MS=4000;
-var lastGood=null,lastFailAtMs=0,inFlight=null,inFlightSince=0;
-function relaySleep(ms){return new Promise(function(resolve){setTimeout(resolve,ms);});}
-function fetchRelayOnce(since){
+var relayBuffer=[],relaySeenIds={},relayDeliveredIds={};
+var relayLastEventSec=0,relayStream=null,relayStreamOpen=false;
+var relayLastOkAt=0,relayLastError='',relayFailStreak=0;
+var relayBackoffMs=3000,relayReconnectTimer=null,relayPollInFlight=false;
+var relayLastPollAt=0,relayRateLimitedUntil=0,relayTransport='';
+function relayNowSec(){return Math.floor(Date.now()/1000);}
+function relayPushRow(row){
+  if(!row||row.event!=='message'||typeof row.message!=='string')return;
+  var id=typeof row.id==='string'?row.id:'';
+  if(id&&relaySeenIds[id])return;
+  if(id)relaySeenIds[id]=1;
+  var t=typeof row.time==='number'?row.time:relayNowSec();
+  if(t>relayLastEventSec)relayLastEventSec=t;
+  /* message diteruskan apa adanya: field avatar foto profil
+     TikTok pengirim komentar/gift sampai ke game tanpa diubah. */
+  relayBuffer.push({id:id,time:t,message:row.message});
+  if(relayBuffer.length>300)relayBuffer.splice(0,relayBuffer.length-300);
+}
+function relayNoteOk(transport){
+  relayStreamOpen=true;relayTransport=transport||relayTransport||'streaming';
+  relayLastOkAt=Date.now();relayFailStreak=0;relayBackoffMs=3000;
+  relayLastError='';
+}
+function relayScheduleReconnect(reason){
+  relayStreamOpen=false;
+  if(reason)relayLastError=reason;
+  relayFailStreak++;
+  if(relayReconnectTimer)return;
+  var delay=relayBackoffMs;
+  relayBackoffMs=Math.min(relayBackoffMs*2,60000);
+  relayReconnectTimer=setTimeout(function(){
+    relayReconnectTimer=null;relayStartStream();
+  },delay);
+}
+function relayStartStream(){
+  if(relayStream)return;
+  if(!window.EventSource){
+    relayScheduleReconnect('browser ini tidak mendukung koneksi streaming relay, memakai cadangan ambil data tiap 20 detik');
+    return;
+  }
+  var since=relayLastEventSec?Math.max(0,relayLastEventSec-5):relayNowSec()-3600;
+  var url='https://'+RELAY_HOST+'/'+RELAY_TOPIC+'/sse?since='+encodeURIComponent(String(since));
+  var es=null,opened=false;
+  try{es=new EventSource(url);}catch(e){
+    relayScheduleReconnect('koneksi streaming relay gagal dibuka: '+((e&&e.message)||e));
+    return;
+  }
+  relayStream=es;
+  function onOpen(){
+    if(relayStream!==es)return;
+    opened=true;relayNoteOk('streaming');
+  }
+  function onData(ev){
+    if(relayStream!==es)return;
+    opened=true;relayNoteOk('streaming');
+    try{relayPushRow(JSON.parse(ev.data));}catch(e){}
+  }
+  es.onopen=onOpen;
+  /* ntfy mengirim event bernama open/message/keepalive */
+  try{
+    es.addEventListener('open',onOpen);
+    es.addEventListener('message',onData);
+    es.addEventListener('keepalive',onOpen);
+  }catch(e){}
+  es.onerror=function(){
+    if(relayStream!==es)return;
+    /* EventSource bawaan browser akan nyambung lagi sendiri tiap
+       beberapa detik tanpa jeda — itu yang bikin kena batas 429.
+       Tutup, lalu nyambung lagi dengan jeda kita sendiri. */
+    try{es.close();}catch(e){}
+    relayStream=null;
+    relayScheduleReconnect('koneksi relay putus (bisa kena batas request HTTP 429 dari ntfy.envs.net, atau jaringan/webview memblokir) — game nyambung lagi sendiri dengan jeda makin panjang, jangan refresh berulang');
+  };
+  /* Kalau 15 detik belum terbuka juga (mis. dijawab 429 yang tidak
+     kelihatan dari EventSource), tutup dan coba lagi dengan jeda. */
+  setTimeout(function(){
+    if(relayStream!==es||opened)return;
+    try{es.close();}catch(e){}
+    relayStream=null;
+    relayScheduleReconnect('relay belum menjawab koneksi streaming (kemungkinan kena batas request HTTP 429) — menunggu jeda dulu baru nyoba lagi, jangan refresh berulang');
+  },15000);
+}
+/* Cadangan pelan: hanya jalan kalau streaming sedang tidak terbuka,
+   paling sering sekali per 20 detik (jauh di bawah batas 60/5 menit),
+   dan berhenti 60 detik kalau relay menjawab HTTP 429. */
+function relaySlowPoll(){
+  if(relayStreamOpen||relayPollInFlight)return;
+  var now=Date.now();
+  if(now<relayRateLimitedUntil)return;
+  if(now-relayLastPollAt<20000)return;
+  relayLastPollAt=now;relayPollInFlight=true;
+  var since=relayLastEventSec?Math.max(0,relayLastEventSec-5):relayNowSec()-3600;
   var url='https://'+RELAY_HOST+'/'+RELAY_TOPIC+'/json?poll=1&since='+encodeURIComponent(String(since));
   var controller=null,timer=null;
   var options={method:'GET',cache:'no-store',headers:{accept:'application/x-ndjson'}};
   try{
     if(window.AbortController){
-      controller=new AbortController();
-      options.signal=controller.signal;
-      timer=setTimeout(function(){try{controller.abort();}catch(e){}},ATTEMPT_TIMEOUT_MS);
+      controller=new AbortController();options.signal=controller.signal;
+      timer=setTimeout(function(){try{controller.abort();}catch(e){}},6000);
     }
   }catch(e){controller=null;}
-  return fetch(url,options).then(function(res){
+  fetch(url,options).then(function(res){
     if(timer)clearTimeout(timer);
+    if(res.status===429){
+      relayRateLimitedUntil=Date.now()+60000;
+      relayLastError='relay membatasi request (HTTP 429 dari ntfy.envs.net, batas 60 request per 5 menit) — game berhenti menghantam dan menunggu 60 detik, jangan refresh berulang';
+      throw new Error(relayLastError);
+    }
     if(!res.ok)throw new Error(RELAY_HOST+' menjawab HTTP '+res.status);
     return res.text();
   }).then(function(text){
-    var events=[];
+    relayPollInFlight=false;
+    relayTransport='cadangan pelan';
+    relayLastOkAt=Date.now();relayLastError='';
     String(text||'').split('\n').forEach(function(line){
-      var trimmed=line.trim();
-      if(!trimmed)return;
-      try{
-        var row=JSON.parse(trimmed);
-        if(row.event!=='message'||typeof row.message!=='string')return;
-        /* message diteruskan apa adanya: field avatar foto profil
-           TikTok pengirim komentar/gift sampai ke game tanpa diubah. */
-        events.push({
-          id:typeof row.id==='string'?row.id:'',
-          time:typeof row.time==='number'?row.time:0,
-          message:row.message
-        });
-      }catch(e){/* lewati baris NDJSON rusak, sisanya tetap dihitung */}
+      var trimmed=line.trim();if(!trimmed)return;
+      try{relayPushRow(JSON.parse(trimmed));}catch(e){}
     });
-    events.sort(function(a,b){return a.time-b.time;});
-    return {fetchedAtMs:Date.now(),since:since,host:RELAY_HOST,events:events.slice(-200)};
   }).catch(function(e){
     if(timer)clearTimeout(timer);
-    var msg=(e&&e.message)?e.message:String(e);
-    if(e&&e.name==='AbortError')msg='timeout setelah '+Math.round(ATTEMPT_TIMEOUT_MS/1000)+' detik';
-    throw new Error(RELAY_HOST+': '+msg);
+    relayPollInFlight=false;
+    if(!relayLastError||String(e&&e.message||'').indexOf('429')<0)
+      relayLastError=RELAY_HOST+': '+((e&&e.message)||e);
   });
 }
-function fetchRelayRound(since){
-  return fetchRelayOnce(since).catch(function(firstError){
-    return relaySleep(RETRY_DELAY_MS).then(function(){
-      return fetchRelayOnce(since);
-    }).catch(function(secondError){
-      throw new Error(((firstError&&firstError.message)||firstError)+'; percobaan ulang: '+((secondError&&secondError.message)||secondError));
-    });
-  });
-}
-function fetchRelayShared(since){
-  function attempt(){
-    if(!inFlight){
-      inFlightSince=since;
-      inFlight=fetchRelayRound(since).then(function(result){
-        inFlight=null;return result;
-      },function(error){
-        inFlight=null;throw error;
-      });
-      return inFlight;
-    }
-    var pending=inFlight,pendingSince=inFlightSince;
-    return pending.then(function(result){
-      if(pendingSince<=since+5)return result;
-      return attempt();
-    },function(error){
-      if(pendingSince<=since+5)throw error;
-      return relaySleep(0).then(attempt);
-    });
+setInterval(function(){
+  /* koneksi terbuka tapi tidak ada kabar/keepalive 150 detik: sambung ulang */
+  if(relayStream&&relayStreamOpen&&relayLastOkAt&&Date.now()-relayLastOkAt>150000){
+    try{relayStream.close();}catch(e){}
+    relayStream=null;
+    relayScheduleReconnect('koneksi relay diam terlalu lama, menyambung ulang');
+    return;
   }
-  return attempt();
-}
-function cacheUsableFor(since,maxAgeMs){
-  if(!lastGood)return null;
-  if(Date.now()-lastGood.fetchedAtMs>maxAgeMs)return null;
-  if(lastGood.since>since+5)return null;
-  return lastGood;
-}
-function cachedResponse(result,since){
-  var relayTime=Math.floor(result.fetchedAtMs/1000);
-  return {
-    ok:true,host:result.host,relayTime:relayTime,serverTime:relayTime,
-    cached:true,
-    cacheAgeSec:Math.max(0,Math.round((Date.now()-result.fetchedAtMs)/1000)),
-    error:null,
-    events:result.events.filter(function(ev){return ev.time>=since-5;})
-  };
-}
+  relaySlowPoll();
+},5000);
 window.__hrdRelayHost=RELAY_HOST;
 window.__hrdRelayTopic=RELAY_TOPIC;
 window.__hrdPollEvents=function(sinceInput){
-  var nowSec=Math.floor(Date.now()/1000);
-  var since=Math.max(0,Math.floor(Number(sinceInput)||0));
-  since=Math.max(since,nowSec-7200);
-  var fresh=cacheUsableFor(since,CACHE_FRESH_MS);
-  if(fresh)return Promise.resolve(cachedResponse(fresh,since));
-  if(Date.now()-lastFailAtMs<FAIL_COOLDOWN_MS){
-    var cooled=cacheUsableFor(since,CACHE_MAX_AGE_MS);
-    if(cooled)return Promise.resolve(cachedResponse(cooled,since));
-  }
-  return fetchRelayShared(since).then(function(result){
-    lastGood=result;
-    var relayTime=Math.floor(result.fetchedAtMs/1000);
-    return {
-      ok:true,host:result.host,relayTime:relayTime,serverTime:relayTime,
-      cached:false,cacheAgeSec:0,error:null,
-      events:result.events.filter(function(ev){return ev.time>=since-5;})
-    };
-  }).catch(function(e){
-    lastFailAtMs=Date.now();
-    var stale=cacheUsableFor(since,CACHE_MAX_AGE_MS);
-    if(stale)return cachedResponse(stale,since);
-    return {
+  /* Dipanggil game tiap 2,5 detik, tapi TIDAK membuat request baru:
+     cuma menyerahkan event yang sudah datang lewat koneksi streaming. */
+  if(!relayStream&&!relayReconnectTimer)relayStartStream();
+  var now=Date.now(),nowSec=relayNowSec();
+  var healthy=relayStreamOpen||(relayLastOkAt&&now-relayLastOkAt<60000);
+  if(!healthy){
+    return Promise.resolve({
       ok:false,host:'',relayTime:nowSec,serverTime:nowSec,
-      cached:false,cacheAgeSec:0,
-      error:(e&&e.message)?e.message:'relay tidak menjawab',
+      cached:false,cacheAgeSec:0,transport:relayTransport,
+      error:relayLastError||'relay belum tersambung, lagi menyambung…',
       events:[]
-    };
+    });
+  }
+  var fresh=[];
+  relayBuffer.forEach(function(ev){
+    var key=ev.id||(ev.time+':'+ev.message);
+    if(relayDeliveredIds[key])return;
+    relayDeliveredIds[key]=1;fresh.push(ev);
+  });
+  return Promise.resolve({
+    ok:true,host:RELAY_HOST,relayTime:nowSec,serverTime:nowSec,
+    cached:!relayStreamOpen,
+    cacheAgeSec:relayLastOkAt?Math.max(0,Math.round((now-relayLastOkAt)/1000)):0,
+    transport:relayTransport||'streaming',
+    error:null,events:fresh.slice(-200)
   });
 };
+relayStartStream();
 
 /* ===== Ketuk mulai + Mode Live potret 9:16 =====
    Script kecil ini jalan sebelum script game 3D yang besar,
@@ -648,8 +710,27 @@ function dispatchResizeSoon(){
   setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},120);
   setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},320);
 }
+function fitRotatedStage(){
+  if(!document.body.classList.contains('live'))return;
+  var stage=document.getElementById('stage');
+  if(!stage||!stage.offsetWidth||!stage.offsetHeight)return;
+  var wrap=stage.parentElement;
+  var vw=(wrap&&wrap.clientWidth)||window.innerWidth;
+  var vh=(wrap&&wrap.clientHeight)||window.innerHeight;
+  var s=Math.min(vw/stage.offsetHeight,vh/stage.offsetWidth);
+  if(isFinite(s)&&s>0)document.body.style.setProperty('--live-rot-scale',String(s));
+}
+function fitRotatedStageSoon(){
+  fitRotatedStage();
+  if(window.requestAnimationFrame)requestAnimationFrame(fitRotatedStage);
+  setTimeout(fitRotatedStage,120);
+  setTimeout(fitRotatedStage,350);
+}
+window.addEventListener('resize',fitRotatedStageSoon);
+window.addEventListener('orientationchange',fitRotatedStageSoon);
 function enterLiveMode(){
   document.body.classList.add('live');
+  fitRotatedStageSoon();
   window.scrollTo(0,0);
   try{
     var el=document.documentElement;
@@ -680,8 +761,13 @@ function exitLiveMode(){
 }
 var liveBtn=document.getElementById('liveBtn');
 var exitLiveBtn=document.getElementById('exitLive');
+var flipLiveBtn=document.getElementById('flipLive');
 if(liveBtn)liveBtn.addEventListener('click',enterLiveMode);
 if(exitLiveBtn)exitLiveBtn.addEventListener('click',exitLiveMode);
+if(flipLiveBtn)flipLiveBtn.addEventListener('click',function(){
+  document.body.classList.toggle('live-rot-flip');
+  fitRotatedStageSoon();
+});
 
 /* ===== Unduh salinan HTML mandiri yang bersih =====
    Halaman ini sudah satu file utuh. Tombol unduh menyalin DOM
@@ -695,7 +781,7 @@ function setText(root,selector,text){
 }
 function resetClone(clone){
   var body=clone.querySelector('body');
-  if(body){body.classList.remove('live');body.removeAttribute('style');}
+  if(body){body.classList.remove('live');body.classList.remove('live-rot-flip');body.removeAttribute('style');}
   var stage=clone.querySelector('#stage');
   if(stage)stage.className='stage';
   setText(clone,'#stKaryawan','0');
@@ -703,7 +789,7 @@ function resetClone(clone){
   setText(clone,'#stAntrean','0');
   var scene=clone.querySelector('#scene3d');
   if(scene)scene.innerHTML='';
-  clone.querySelectorAll('canvas,.heart').forEach(function(el){el.remove();});
+  clone.querySelectorAll('canvas').forEach(function(el){el.remove();});
   ['#feed','#fx','#giftBanner','#topGift'].forEach(function(selector){
     var el=clone.querySelector(selector);
     if(el){el.innerHTML='';el.removeAttribute('style');}
@@ -733,14 +819,14 @@ function resetClone(clone){
   var brokerBox=clone.querySelector('#ttBrokerBox');
   if(brokerBox)brokerBox.className='ttbox waiting';
   setText(clone,'#ttBrokerText','Relay langsung: lagi menyambung ke ntfy.envs.net…');
-  setText(clone,'#ttBrokerDetail','Browser lagi polling langsung ke ntfy.envs.net topik hrd-live-8ad7c8c0 tiap 2–3 detik. Status ini cuma jadi ✓ kalau data relay benar-benar berhasil diambil — bukan sekadar koneksi terbuka. Terpisah dari status live di bawah.');
+  setText(clone,'#ttBrokerDetail','Browser lagi membuka satu koneksi streaming langsung ke ntfy.envs.net topik hrd-live-8ad7c8c0. Status ini cuma jadi ✓ kalau koneksi relay benar-benar terbuka/berhasil mengambil data. Terpisah dari status live di bawah.');
   var ttBox=clone.querySelector('#ttBox');
   if(ttBox)ttBox.className='ttbox';
   setText(clone,'#ttStatusText','Status live: menunggu live…');
   setText(clone,'#ttStatusDetail','Belum ada kabar live dari connector. Ketuk KETUK UNTUK MULAI di panggung dulu biar suaranya kebuka, terus mulai LIVE Mobile gaming di TikTok.');
   setText(clone,'#ttCounts','Komentar asli masuk: 0 · Gift asli masuk: 0');
   setText(clone,'#ttLastMsg','Pesan terakhir dari relay: belum ada.');
-  setText(clone,'#ttDiag','Diagnostik relay: polling langsung ke ntfy.envs.net belum dicoba.');
+  setText(clone,'#ttDiag','Diagnostik relay: koneksi streaming langsung ke ntfy.envs.net belum dicoba.');
   var connect=clone.querySelector('#ttConnect');
   if(connect)connect.setAttribute('disabled','');
   var disconnect=clone.querySelector('#ttDisconnect');
@@ -760,7 +846,7 @@ function resetClone(clone){
   var voiceBtn=clone.querySelector('#voiceBtn');
   if(voiceBtn){voiceBtn.setAttribute('aria-pressed','true');voiceBtn.textContent='🔊 Suara HRD + pelamar';}
   var clonedLiveBtn=clone.querySelector('#liveBtn');
-  if(clonedLiveBtn){clonedLiveBtn.className='modelive';clonedLiveBtn.textContent='📱 MODE LIVE — POTRET PENUH 9:16';}
+  if(clonedLiveBtn){clonedLiveBtn.className='modelive';clonedLiveBtn.textContent='📱 MODE LIVE — DIPUTAR 90° BUAT TIKTOK';}
   var clonedExit=clone.querySelector('#exitLive');
   if(clonedExit)clonedExit.removeAttribute('style');
   var audio=clone.querySelector('#bambangAudio');
@@ -5583,8 +5669,16 @@ function lookOf(name){
    kosong/gagal muat, balik ke avatar bawaan miniFace. */
 function cleanAvatarUrl(u){
   u=String(u||'').trim();
-  if(u.length>600||!/^https?:\/\//i.test(u))return '';
-  return u;
+  if(u.length>600)return '';
+  var parsed;
+  try{parsed=new URL(u);}catch(e){return '';}
+  if(parsed.protocol!=='https:')return '';
+  var host=parsed.hostname.toLowerCase();
+  var allowed=['tiktokcdn.com','tiktokcdn-us.com','tiktokcdn-eu.com','ibyteimg.com'];
+  for(var i=0;i<allowed.length;i++){
+    if(host===allowed[i]||host.endsWith('.'+allowed[i]))return parsed.href;
+  }
+  return '';
 }
 function setAvatarEl(el,name,avatar){
   if(!el)return;
@@ -5994,13 +6088,15 @@ function pickTTSVoice(gender){
   var voices=refreshTTSVoices(),best=null,bestScore=-999;
   voices.forEach(function(v){
     var lang=(v.lang||'').toLowerCase().replace('_','-'),score=0;
-    if(lang.indexOf('id')===0)score+=100;
-    else if(lang.indexOf('ms')===0)score+=35;
-    else if(lang.indexOf('en')===0)score+=8;
-    else score-=40;
+    /* Bahasa Indonesia MENANG MUTLAK atas gender: suara cewek Indonesia
+       tetap lebih benar daripada suara laki-laki Inggris (kan: suara
+       komentar jangan bahasa Inggris). Melayu cadangan terdekat. */
+    if(lang.indexOf('id')===0)score+=300;
+    else if(lang.indexOf('ms')===0)score+=120;
+    else score-=200;
     var g=voiceGenderGuess(v);
-    if(g===gender)score+=60;
-    else if(g)score-=45;
+    if(g===gender)score+=30;
+    else if(g)score-=15;
     if(v.localService)score+=4;
     if(score>bestScore){bestScore=score;best=v;}
   });
@@ -6035,24 +6131,29 @@ function speakBrowserTTS(text,opts){
   var chunks=clean.match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g)||[clean];
   chunks=chunks.map(function(c){return c.trim();}).filter(Boolean);
   return new Promise(function(resolve){
-    var done=false,started=false,idx=0,startTimer=null,endTimer=null;
+    var done=false,started=false,idx=0,startTimer=null,endTimer=null,resumeTimer=null,retried=false,currentChunk='';
     var mine={cancelled:false,finish:finish};
     activeTTS=mine;
     function finish(result){
       if(done)return;done=true;
       if(startTimer)clearTimeout(startTimer);
       if(endTimer)clearTimeout(endTimer);
+      if(resumeTimer)clearInterval(resumeTimer);
       if(activeTTS===mine)activeTTS=null;
       resolve(result);
     }
-    function speakNext(){
+    function speakNext(retryChunk){
       if(done||mine.cancelled)return;
-      if(idx>=chunks.length){finish(started?'ok':'fail');return;}
+      if(!retryChunk&&idx>=chunks.length){finish(started?'ok':'fail');return;}
       var u;
-      try{u=new SpeechSynthesisUtterance(chunks[idx++]);}
+      currentChunk=retryChunk||chunks[idx++];
+      try{u=new SpeechSynthesisUtterance(currentChunk);}
       catch(e){finish(started?'ok':'fail');return;}
       u.lang='id-ID';u.pitch=opts.pitch||1;u.rate=opts.rate||1;u.volume=1;
-      if(voice)u.voice=voice;
+      /* hanya pasang suara Indonesia/Melayu; kalau perangkat tidak
+         punya, biarkan sistem memilih dari lang id-ID di atas —
+         jangan paksa suara Inggris yang bikin bunyinya Inggris */
+      if(voice&&/^(id|ms)/i.test(voice.lang||''))u.voice=voice;
       u.onstart=function(){
         started=true;
         if(startTimer){clearTimeout(startTimer);startTimer=null;}
@@ -6067,12 +6168,31 @@ function speakBrowserTTS(text,opts){
       try{window.speechSynthesis.speak(u);}
       catch(e){finish(started?'ok':'fail');}
     }
-    startTimer=setTimeout(function(){
-      if(done||started||mine.cancelled)return;
-      try{window.speechSynthesis.cancel();}catch(e){}
-      /* suara perangkat diam: subtitle tetap tampil selama kalimatnya */
-      setTimeout(function(){finish('fail');},clamp(900+clean.length*55,1500,6500));
-    },2500);
+    /* iPhone kadang mem-pause speechSynthesis di tengah kalimat:
+       resume berkala selama bicara biar tidak berhenti diam. */
+    resumeTimer=setInterval(function(){
+      if(done||mine.cancelled)return;
+      try{if(window.speechSynthesis.paused)window.speechSynthesis.resume();}catch(e){}
+    },4000);
+    (function armStartTimer(){
+      startTimer=setTimeout(function(){
+        if(done||started||mine.cancelled)return;
+        try{window.speechSynthesis.cancel();}catch(e){}
+        if(!retried&&currentChunk){
+          /* utterance pertama tidak mulai bunyi: coba sekali lagi
+             kalimat yang sama sebelum menyerah diam */
+          retried=true;
+          try{window.speechSynthesis.resume();}catch(e){}
+          setTimeout(function(){
+            if(done||started||mine.cancelled)return;
+            speakNext(currentChunk);armStartTimer();
+          },200);
+          return;
+        }
+        /* suara perangkat diam: subtitle tetap tampil selama kalimatnya */
+        setTimeout(function(){finish('fail');},clamp(900+clean.length*55,1500,6500));
+      },2500);
+    })();
     endTimer=setTimeout(function(){
       if(done||mine.cancelled)return;
       try{window.speechSynthesis.cancel();}catch(e){}
@@ -6538,7 +6658,7 @@ function appSyllableItems(g,word){
     /* singkatan tanpa vokal yang tidak ada di peta slang: baca
        inisialnya pakai nama huruf Indonesia (em, be, ce...), maks 6 */
     return w.slice(0,6).split('').map(function(ch){
-      return extra[ch]?{src:extra[ch],rate:1.05,gap:30}:null;
+      return extra[ch]?{src:extra[ch],rate:1.3,gap:10}:null;
     }).filter(Boolean);
   }
   var syllables=[];
@@ -6569,13 +6689,13 @@ function appSyllableItems(g,word){
     if(!src&&part.onset.length>1)
       src=syl[part.onset[part.onset.length-1]+part.vowel];
     if(!src)src=syl[part.vowel];
-    if(src)items.push({src:src,rate:1.16,gap:0});
+    if(src)items.push({src:src,rate:1.42,gap:0});
     if(part.coda.length){
       var coda=part.coda[0];
       var codaMap={c:'k',j:'t',z:'s',ny:'n',sy:'s',kh:'h'};
       if(codaMap[coda])coda=codaMap[coda];
       var codaSrc=syl[part.vowel+coda];
-      if(codaSrc)items.push({src:codaSrc,rate:1.16,gap:0});
+      if(codaSrc)items.push({src:codaSrc,rate:1.42,gap:0});
     }
   });
   return items;
@@ -6662,6 +6782,16 @@ function appWordClip(g,word){
 /* Hasil: daftar {src,rate,gap} — gap = jeda ms sebelum klip itu.
    rate/gap kosong = bawaan applicantSpeak (rangkaian kata 1.02x +
    jeda 45ms antar kata, mengalir seperti kalimat). */
+function mergeLetterTokens(tokens){
+  var out=[],buf='';
+  tokens.forEach(function(w){
+    if(/^[a-z]$/.test(w)){buf+=w;return;}
+    if(buf){out.push(buf);buf='';}
+    out.push(w);
+  });
+  if(buf)out.push(buf);
+  return out;
+}
 function applicantClips(app,text){
   var g=app.gender==='female'?'f':'m';
   var m=String(text).match(/^(Halo Pak Bambang, nama saya|Permisi Pak, nama saya|Halo Pak, saya|Nama saya)\s+(.+?)(, mau ikut wawancara\.|, Pak Bambang\.|\.)$/);
@@ -6672,17 +6802,17 @@ function applicantClips(app,text){
        klip utuh per gender; nama lain dibaca per suku kata rapat
        (sal-sa-bi-la). Jeda sebelum nama pendek saja biar mengalir
        seperti kalimat kenalan biasa. */
-    var nameTokens=normVoiceText(m[2]).split(' ').filter(Boolean).slice(0,3);
+    var nameTokens=mergeLetterTokens(normVoiceText(m[2]).split(' ').filter(Boolean)).slice(0,3);
     nameTokens.forEach(function(w,idx){
       var c=appBankClip(g,w)||appWordClip(g,w);
-      appToItems(c,0.98,idx===0?200:160).forEach(function(it){
+      appToItems(c,1.06,idx===0?70:40).forEach(function(it){
         clips.push(it);
       });
     });
     if(m[3].indexOf('mau ikut')>=0)
-      clips.push({src:(g==='f'?APP_SUF_F:APP_SUF_M)[0],gap:160});
+      clips.push({src:(g==='f'?APP_SUF_F:APP_SUF_M)[0],gap:60});
     else if(m[3].indexOf('Pak Bambang')>=0)
-      clips.push({src:(g==='f'?APP_SUF_F:APP_SUF_M)[1],gap:160});
+      clips.push({src:(g==='f'?APP_SUF_F:APP_SUF_M)[1],gap:60});
     return clips.filter(function(it){return it&&it.src;});
   }
   var src=(g==='f'?APP_TEXT_F:APP_TEXT_M)[normVoiceText(text)];
@@ -6690,7 +6820,7 @@ function applicantClips(app,text){
   /* komentar bebas: tiap kata bunyi persis subtitle, urut. Kata
      kasar/partikel/kata umum klip utuh; kata lain dibaca per suku
      kata. Tidak ada kata yang dilewati/diam. */
-  var tokens=normVoiceText(text).split(' ').filter(Boolean).slice(0,24);
+  var tokens=mergeLetterTokens(normVoiceText(text).split(' ').filter(Boolean)).slice(0,24);
   var out=[];
   tokens.forEach(function(w){
     appToItems(appWordClip(g,w)).forEach(function(it){out.push(it);});
@@ -6725,10 +6855,10 @@ function applicantSpeak(app,text){
     p=Promise.resolve();
     clips.forEach(function(it,idx){
       p=p.then(function(){
-        var gap=it.gap!=null?it.gap:(idx>0&&multi?45:0);
+        var gap=it.gap!=null?it.gap:(idx>0&&multi?15:0);
         if(gap>0)return wait(gap);
       }).then(function(){
-        return enqueueClip(it.src,it.rate!=null?it.rate:(multi?1.02:1),'app');
+        return enqueueClip(it.src,it.rate!=null?it.rate:(multi?1.12:1),'app');
       });
     });
   }else{
@@ -8014,6 +8144,26 @@ function animateChar(c,dt,t){
       c.armL.rotation.x=-s*0.65;c.armR.rotation.x=s*0.65;
     }
     g.position.y=c.baseY+Math.abs(Math.cos(c.walkPhase))*0.045;
+  }else if(c.kicking){
+    /* Pak Bambang nendang: kaki kanan ayun ke depan bergantian
+       dengan badan condong ke belakang, tangan ikut mengayun */
+    var kcyc=(t/0.55)%1;
+    var kext=kcyc<0.32?kcyc/0.32:1-(kcyc-0.32)/0.68;
+    c.legR.hip.rotation.x=-1.55*kext;
+    c.legR.knee.rotation.x=0.85*(1-kext);
+    c.legL.hip.rotation.x=0.18*kext;c.legL.knee.rotation.x=0.1;
+    c.armL.rotation.x=-0.9*kext;c.armR.rotation.x=0.7*kext;
+    c.armL.rotation.z=-0.5*kext;c.armR.rotation.z=0.5*kext;
+    g.rotation.x=-0.13*kext;g.rotation.z=0;
+    g.position.y=c.baseY+0.07*kext;
+    c.head.rotation.z=Math.sin(t*11)*0.06;
+  }else if(c.kicked){
+    /* pelamar kena tendang: tangan ke atas, kepala mental ke belakang */
+    c.armL.rotation.x=-2.4;c.armR.rotation.x=-2.4;
+    c.armL.rotation.z=0.7+Math.sin(t*13)*0.2;
+    c.armR.rotation.z=-0.7-Math.cos(t*13)*0.2;
+    c.head.rotation.x=-0.34;c.head.rotation.y=Math.sin(t*9)*0.3;
+    g.rotation.z=Math.sin(t*13)*0.06;
   }else if(c.punching){
     /* Pak Bambang mukul bergantian kanan-kiri, badan ikut muter+condong */
     var pcyc=Math.floor(t/0.38)%2,pfrac=(t/0.38)%1;
@@ -8664,6 +8814,66 @@ function findIntent(norm){
   for(var i=0;i<INTENTS.length;i++)if(INTENTS[i].re.test(norm))return INTENTS[i];
   return null;
 }
+/* Komentar singkat yang nggak jelas / tidak niat kerja (kan
+   2026-12-13: kayak "p", "apaan", "halo" doang) TIDAK dijawab
+   template umum: Pak Bambang ngamuk dengan kalimat yang nyambung
+   sama isi komentar singkat itu, lalu pelamar DITENDANG dan
+   DITOLAK. Komentar singkat yang jelas niatnya (mau kerja, bisa
+   masak, gaji berapa, orang mana, rajin, terima kasih, maaf)
+   tidak kena: intent serius / niat melamar selalu lolos. */
+function shortChatKind(norm,intent,isApply){
+  if(isApply)return null;
+  if(/\b(kerja|melamar|lamaran|daftar)\b/.test(norm))return null;
+  if(intent&&intent.id!=='greeting'&&intent.id!=='laugh')return null;
+  var tokens=norm.replace(/\?/g,' ').trim().split(/\s+/).filter(Boolean);
+  if(!tokens.length)return 'empty';
+  var joined=tokens.join(' ');
+  if(/^[a-z]$/.test(joined)||/^p+$/.test(joined))return 'letter';
+  if(/^(apaan|apa|hah+|ha|eh|loh|kok|maksudnya|gimana sih)$/.test(joined))return 'confused';
+  if(/^(halo+|hai+|hei+|hello+|assalamualaikum|permisi|selamat (pagi|siang|sore|malam))( bang| pak| kak| mas| mbak| min)?$/.test(joined))return 'greeting';
+  if(/^(tes+|test|kiw+|woi+|woy+|oi+|oy+)( bang| pak| kak)?$/.test(joined))return 'test';
+  if(/^(wkwk+|haha+|hehe+|ngakak|lucu|kocak)( bang| pak)?$/.test(joined))return 'laugh';
+  if(/^(bang|pak|kak|mas|mbak|min|bos|gan|bro|sis)$/.test(joined))return 'call';
+  if(tokens.length<=2)return 'short';
+  var filler={p:1,halo:1,hai:1,hei:1,hello:1,woi:1,woy:1,oi:1,oy:1,kiw:1,
+    tes:1,test:1,bang:1,pak:1,kak:1,mas:1,mbak:1,min:1,apa:1,kabar:1,
+    lagi:1,ngapain:1,masuk:1,ya:1,nih:1,dong:1,sih:1,lah:1,deh:1,
+    wkwk:1,haha:1,hehe:1,assalamualaikum:1,selamat:1,pagi:1,siang:1,
+    sore:1,malam:1,permisi:1,apaan:1,hah:1};
+  if(tokens.length<=5&&tokens.every(function(w){return filler[w];}))return 'filler';
+  return null;
+}
+/* PERBAIKAN suara hilang pas komentar singkat (kan 2026-12-14:
+   ada yang bilang "p", subtitle-nya ada tapi suaranya enggak ada).
+   Penyebabnya: kalimat ngamuk lama berisi kutipan komentarnya
+   ("P"? "P" itu apa, parkir? ...), jadi kalimat itu tidak pernah
+   sama persis dengan rekaman suara Pak Bambang yang tertanam, lalu
+   jatuh ke suara perangkat (speechSynthesis) yang di iPhone sering
+   diam saja. Sekarang kalimat ngamuknya memakai kalimat tetap yang
+   REKAMAN suara Pak Bambangnya sudah tertanam di halaman (kunci
+   UNIT_CLIPS), dipilih sesuai jenis komentar singkatnya, jadi
+   suaranya pasti bunyi dan persis subtitle-nya. Komentar aslinya
+   tetap tampil di kartu pelamar dan tetap dibaca pelamar sendiri
+   (klip huruf "p" dsb. ada di bank suara pelamar). */
+function shortChatParts(kind){
+  var jelas='Alasannya sederhana, kantor ini butuh orang yang jelas dan rajin. Kamu termasuk nggak?';
+  var meyakinkan='Ditolak itu biasanya karena komentarnya nggak meyakinkan, bukan karena saya benci. Antre lagi, perbaiki omongan kamu!';
+  var pools={
+    letter:[['Woi!',jelas],['Buset!',meyakinkan]],
+    confused:[['Nah loh!',jelas],['Woi!',meyakinkan]],
+    greeting:[['Halo juga, semangat kamu kelihatan! Sekarang ceritakan keahlian kamu, jangan cuma halo doang!'],
+      ['Woi!','Halo juga, semangat kamu kelihatan! Sekarang ceritakan keahlian kamu, jangan cuma halo doang!']],
+    test:[['Woi!',meyakinkan],['Buset!',jelas]],
+    laugh:[['Ketawa aja kamu, antrean di belakang sudah nggak sabar itu! Serius dikit, kamu bisa apa?'],
+      ['Lucu ya? Wawancara ini memang kocak, tapi keputusan saya serius!']],
+    call:[['Woi!',jelas],['Nah loh!',meyakinkan]],
+    empty:[['Buset!',meyakinkan],['Woi!',jelas]],
+    filler:[['Nah loh!',meyakinkan],['Woi!',jelas]],
+    short:[['Woi!',jelas],['Buset!',meyakinkan]]
+  };
+  var picked=pickVariant('short-'+kind,pools[kind]||pools.short);
+  return picked.slice();
+}
 function buildResponse(app){
   var raw=String(app.text||'');
   var norm=normalizeComment(raw);
@@ -8694,6 +8904,12 @@ function buildResponse(app){
   var wantObj=extractAfter(norm,/\b(?:pengin|mau|minta|butuh)\s+([a-z0-9 ]{2,40}?)(?:\?|$)/);
   var skillObj=extractAfter(norm,/\b(?:bisa|keahlianku|keahlian aku|jago)\s+([a-z0-9 ]{2,40}?)(?:\?|$)/);
   var topic=keywordPhrase(norm,3);
+  var shortKind=!insultHit?shortChatKind(norm,intent,isApply):null;
+  if(shortKind){
+    var angryParts=shortChatParts(shortKind);
+    return{text:angryParts.join(' '),parts:angryParts,intent:'short-'+shortKind,
+      tone:tone,score:-5,mood:'strict',fallback:'ejek1',kick:true};
+  }
   if(intent&&!(insultHit&&intent.id==='greeting')&&!(isApply&&intent.id==='greeting')){
     intentId=intent.id;score+=intent.score;mood=mood||intent.mood;fallback=intent.fallback;
     parts.push(fillTemplate(pickVariant(intent.id,intent.lines),'neutral',{})); /* kalimat tetap: rekamannya persis subtitle */
@@ -8784,7 +9000,7 @@ function judge(app){
     return{kind:'ok',label:'DITERIMA ✓',mood:null,text:dalamText,parts:[dalamText]};
   }
   var r=buildResponse(app);
-  var kind=r.score>=2?'ok':(r.score>=0?'mid':'no');
+  var kind=r.kick?'no':(r.score>=2?'ok':(r.score>=0?'mid':'no'));
   var label=kind==='ok'?'DITERIMA ✓':(kind==='mid'?'MAGANG':'DITOLAK ✕');
   var pool=VERDICT_LINES[kind][r.tone]||VERDICT_LINES[kind].neutral;
   var verdict=fillTemplate(pickVariant('verdict-'+kind+'-'+r.tone,pool),r.tone,{nama:name});
@@ -8795,7 +9011,7 @@ function judge(app){
   var parts=r.parts.concat([verdict,tail]);
   var text=parts.join(' ');
   rememberResponse(r.text);rememberResponse(text);
-  return{kind:kind,label:label,mood:r.mood,text:text,parts:parts,intent:r.intent,tone:r.tone};
+  return{kind:kind,label:label,mood:r.mood,text:text,parts:parts,intent:r.intent,tone:r.tone,kick:!!r.kick};
 }
 /* RESPONSE_ENGINE_END */
 function enqueue(name,text,opts){
@@ -8857,7 +9073,7 @@ function setPaperMark(kind){
    duduk dan wawancara lanjut ke keputusan. Bonyoknya nempel terus
    sampai pelamar keluar. */
 function resetBambangSeat(){
-  punchOn=false;bambang.punching=false;
+  punchOn=false;bambang.punching=false;bambang.kicking=false;
   bambang.group.position.set(0,0.14,-3.22);
   bambang.group.rotation.set(0,0,0);
   bambang.baseY=0.14;bambang.setSitting(true);
@@ -8914,6 +9130,68 @@ function punchSequence(app){
     return walkTo(bambang,[[1.5,0,-1.0],[1.75,0,-3.0],[0,0,-3.22]],2.3).then(function(){
       resetBambangSeat();
       if(shout)return shout;
+    });
+  }).catch(function(){
+    cleanup();resetBambangSeat();
+  });
+}
+/* Komentar singkat nggak jelas = DITENDANG Pak Bambang.
+   Pak Bambang berdiri, jalan muter meja, nendang pelamar sampai
+   mental dari kursi, lalu balik duduk dan keputusan DITOLAK jalan
+   seperti biasa (kertas diremas, X merah, buzzer). */
+function kickSequence(app){
+  var char=app.char;
+  if(!char)return Promise.resolve();
+  app.kickedFlag=true;
+  banner('🦵💥 NGGAK NIAT KERJA! Pak Bambang nendang '+app.name+'!','big alarm');
+  addFeed(app.name,'komentar nggak jelas, ditendang Pak Bambang 🦵');
+  setCam([2.6,2.15,2.3],[0.15,1.15,-1.15],750,'Pak Bambang ngamuk!');
+  bambang.setSitting(false);bambang.baseY=0;
+  bambang.group.position.set(0,0,-3.05);
+  function cleanup(){
+    bambang.kicking=false;char.kicked=false;
+    char.head.rotation.y=0;char.group.rotation.z=0;
+    if(!gempaOn)gempaShake=0;
+  }
+  return walkTo(bambang,[[1.75,0,-3.0],[1.5,0,-1.0],[0.88,0,-0.82]],2.3).then(function(){
+    if(app.cancelled){cleanup();resetBambangSeat();return;}
+    if(gempaOn||kidnapped){cleanup();return;}
+    bambang.faceToward(char.group.position.x,char.group.position.z);
+    if(window.__setBambangMood)window.__setBambangMood('strict');
+    bambang.kicking=true;char.kicked=true;char.sad=true;
+    var chain=Promise.resolve();
+    for(var i=0;i<3;i++)(function(n){
+      chain=chain.then(function(){
+        if(app.cancelled||gempaOn||kidnapped)return;
+        return wait(300).then(function(){
+          if(app.cancelled||gempaOn||kidnapped)return;
+          punchSound();
+          gempaShake=0.08;
+          sparkles(10);
+          if(n===0){
+            /* tendangan pertama: pelamar mental dari kursi */
+            char.setSitting(false);char.baseY=0;
+            var from=char.group.position.clone();
+            var dest=new THREE.Vector3(0.55,0,0.25);
+            return tween(520,function(tt){
+              char.group.position.lerpVectors(from,dest,tt);
+              char.group.position.y=Math.sin(tt*Math.PI)*0.38;
+            },function(tt){return tt;},char).then(function(){
+              char.group.position.set(0.55,0,0.25);
+              char.group.rotation.y=Math.PI;
+            });
+          }
+          return wait(320);
+        });
+      });
+    })(i);
+    return chain;
+  }).then(function(){
+    cleanup();
+    if(app.cancelled){resetBambangSeat();return;}
+    if(gempaOn||kidnapped)return;
+    return walkTo(bambang,[[1.5,0,-1.0],[1.75,0,-3.0],[0,0,-3.22]],2.3).then(function(){
+      resetBambangSeat();
     });
   }).catch(function(){
     cleanup();resetBambangSeat();
@@ -9115,7 +9393,8 @@ function process(){
     return sayDynamicParts(verdict.parts,verdict.mood); /* suara persis subtitle, sampai selesai */
   }).then(gateStage).then(function(){
     guard();
-    /* ngomong kasar: habis dibalas omongan, dipukul sampai bonyok */
+    /* komentar singkat nggak jelas: ditendang; ngomong kasar: dipukul */
+    if(verdict.kick)return kickSequence(app);
     if(verdict.tone==='rude')return punchSequence(app);
   }).then(gateStage).then(function(){
     guard();
@@ -9123,7 +9402,7 @@ function process(){
     else if(verdict.kind==='mid')stats.magang++;
     stats.antrean=Math.max(0,stats.antrean-1);
     renderStats();
-    if(app.beaten)setCam([2.6,2.15,2.3],[0.15,1.15,-1.15],650,'Muka bonyok, keputusan HRD');
+    if(app.beaten||app.kickedFlag)setCam([2.6,2.15,2.3],[0.15,1.15,-1.15],650,'Keputusan HRD');
     else setCam([1.85,1.95,0.75],[-0.1,1.05,-2.05],780,'Keputusan HRD');
     return verdictSequence(verdict,app);
   }).then(gateStage).then(function(){
@@ -9131,11 +9410,13 @@ function process(){
     appEl.classList.remove('show');
     var accepted=verdict&&verdict.kind!=='no';
     /* reaksi komentator bersuara juga */
-    var reaction=app.beaten
+    var reaction=app.kickedFlag
+      ?'Aduh, ampun Pak! Saya ditendang, kapok komentar nggak jelas.'
+      :(app.beaten
       ?'Aduh... ampun Pak Bambang, muka saya bonyok. Kapok saya ngomong kasar.'
       :(accepted
       ?(verdict.kind==='ok'?'Yeay! Terima kasih Pak Bambang!':'Siap Pak, saya magang dulu, terima kasih!')
-      :'Yah, ditolak. Makasih ya Pak, saya antre lagi.');
+      :'Yah, ditolak. Makasih ya Pak, saya antre lagi.'));
     if(app.beaten)setCam([2.2,1.8,-2.55],[0.55,1.25,-0.55],650,'Muka '+app.name+' bonyok');
     /* berdiri dari kursi */
     char.setSitting(false);
@@ -9239,7 +9520,7 @@ function vanishCurrentApplicant(){
   appEl.classList.remove('speaking');
   hideVerdict();
   stampGroup.visible=false;rejectX.visible=false;crumpleMesh.visible=false;
-  if(punchOn||bambang.punching)resetBambangSeat();
+  if(punchOn||bambang.punching||bambang.kicking)resetBambangSeat();
   setPaperMark(null);
   employees.forEach(function(e){e.bowing=false;});
   setDoor(doorFront,false);setDoor(doorOffice,false);
@@ -9944,8 +10225,8 @@ document.getElementById('gifts').addEventListener('click',function(e){
    Penerima event komentar & gift asli dari connector eksternal.
    Versi HTML mandiri ini memakai game terbaru yang sama dengan
    versi server (Versi nama lancar), tapi transport-nya langsung
-   dari browser: polling JSON ke ntfy.envs.net topik yang sama
-   tiap 2,5 detik lewat window.__hrdPollEvents yang dipasang script
+   dari browser: satu koneksi streaming ke ntfy.envs.net topik yang
+   sama, event diambil game lewat window.__hrdPollEvents yang dipasang script
    kecil di halaman ini. Di Safari/browser di luar webview Muse
    jalur langsung itu jalan; di dalam webview Muse koneksi keluar
    bisa diblokir dan panel diagnostik bilang apa adanya.
@@ -9988,7 +10269,7 @@ function ttSourceLabel(src){
   return src==='direct'?'relay langsung ntfy.envs.net':'relay';
 }
 function renderTtPill(){
-  var relay=ttBlocked?(ttInIframe?'Relay ✕ diblokir webview':'Relay ✕ gagal total'):
+  var relay=ttBlocked?(ttInIframe?'Relay ✕ belum nyambung':'Relay ✕ gagal total'):
     ttBrokerState==='subscribed'?'Relay ✓':
     ttBrokerState==='connecting'?'Relay nyambung…':
     ttBrokerState==='reconnecting'?'Relay ulang…':
@@ -10239,8 +10520,8 @@ function ttHandleEvent(raw,retain,source){
   if(d.diamondCount||d.coinCount||d.giftName){ttHandleGift(d);}
 }
 /* ==== Transport HTML mandiri: relay langsung dari browser ====
-   Browser polling langsung ke ntfy.envs.net topik yang sama dengan
-   versi server, tiap 2,5 detik, lewat window.__hrdPollEvents yang
+   Browser nyambung streaming langsung ke ntfy.envs.net topik yang sama
+   dengan versi server, lewat window.__hrdPollEvents yang
    dipasang script kecil di halaman ini sebelum script game jalan.
    ttHandleEvent/ttHandleComment/ttHandleGift di atas tidak berubah:
    komentar asli masuk antrean, gift asli memicu efek yang sama,
@@ -10262,7 +10543,7 @@ function ttPollHealthy(){
 function ttRenderDiag(){
   if(!ttDiagEl)return;
   ttDiagEl.style.color=ttPollHealthy()?'#86efac':'#fda4af';
-  ttDiagEl.textContent='Diagnostik relay: polling langsung ke ntfy.envs.net terakhir dicoba jam '+
+  ttDiagEl.textContent='Diagnostik relay: koneksi streaming langsung ke ntfy.envs.net terakhir dicek jam '+
     ttJam(ttPollLastTryAt)+', berhasil '+ttPollCount+'× (terakhir jam '+
     ttJam(ttPollLastAt)+', data segar terakhir jam '+ttJam(ttPollLastFreshAt)+
     ', total '+ttPollMsgTotal+' event dari relay'+
@@ -10284,7 +10565,7 @@ function ttRenderBrokerStatus(){
     setBrokerStatus('subscribed','Relay langsung: ✓ tersambung',
       'Browser berhasil mengambil event langsung dari ntfy.envs.net'+
       (ttRelayHost?' ('+ttRelayHost+')':'')+
-      ' topik '+TT_TOPIC+' dan menerimanya tiap 2–3 detik'+
+      ' topik '+TT_TOPIC+' lewat satu koneksi streaming (tanpa polling berulang, jadi tidak kena batas request HTTP 429)'+
       (ttPollCached?' (jawaban terakhir dari cache browser, umur '+ttPollCacheAgeSec+' detik — relay lagi tersendat, browser tetap mencoba lagi)':'')+
       '. Komentar penonton asli masuk antrean, gift asli memicu efeknya. Ini status relay-nya, terpisah dari status live di bawah.');
   }else if(ttPollFailStreak>0&&ttPollFailStreak<TT_POLL_FAIL_TOLERANCE){
@@ -10292,21 +10573,22 @@ function ttRenderBrokerStatus(){
       ttPollCount>0?'Relay langsung: ✓ tersambung (lagi tersendat, nyoba lagi…)'
                    :'Relay langsung: lagi menyambung…',
       (ttPollCount>0
-        ?'Polling terakhir gagal '+ttPollFailStreak+'× beruntun, tapi terakhir berhasil jam '+
+        ?'Cek koneksi relay terakhir gagal '+ttPollFailStreak+'× beruntun, tapi terakhir berhasil jam '+
          ttJam(ttPollLastAt)+' jadi ini belum putus — game mencoba lagi sendiri. '
-        :'Percobaan polling langsung gagal '+ttPollFailStreak+'×, game mencoba lagi sendiri. ')+
+        :'Percobaan koneksi relay gagal '+ttPollFailStreak+'×, game mencoba lagi sendiri dengan jeda makin panjang. ')+
       'Error aslinya ada di baris Diagnostik relay di bawah; mode simulasi manual tetap jalan.');
   }else if(ttPollFailStreak>=TT_POLL_FAIL_TOLERANCE){
-    setBrokerStatus('error','Relay langsung: ✕ polling ntfy.envs.net gagal',
-      'Polling langsung gagal '+ttPollFailStreak+'× beruntun'+
+    setBrokerStatus('error','Relay langsung: ✕ koneksi ntfy.envs.net gagal',
+      'Koneksi relay gagal '+ttPollFailStreak+'× beruntun'+
       (ttPollLastAt?', terakhir berhasil jam '+ttJam(ttPollLastAt):'')+
+      '. Error aslinya ada di baris Diagnostik relay di bawah. Kalau errornya HTTP 429, itu batas request relay (60 request per 5 menit): game menunggu dan nyambung lagi sendiri dengan jeda makin panjang — jangan refresh berulang, itu malah memperpanjang blokirnya. '+
       (ttInIframe
-        ?'. Kamu lagi di dalam webview/iframe (Muse), yang bisa memblokir koneksi keluar ke relay — buka HTML ini di Safari di luar Muse buat live beneran. '
-        :'. Cek koneksi internet dan pastikan connector-nya jalan. ')+
-      'Error aslinya ada di baris Diagnostik relay di bawah. Game tetap mencoba lagi sendiri tiap beberapa detik; mode simulasi manual tetap jalan.');
+        ?'Kamu juga lagi di dalam webview/iframe (Muse), yang bisa memblokir koneksi keluar ke relay — buat live beneran buka HTML ini di Safari di luar Muse. '
+        :'Cek koneksi internet dan pastikan connector-nya jalan. ')+
+      'Mode simulasi manual tetap jalan.');
   }else{
     setBrokerStatus('connecting','Relay langsung: lagi menyambung…',
-      'Browser lagi polling langsung ke ntfy.envs.net topik '+TT_TOPIC+' pertama kali. Status jadi ✓ hanya kalau data relay benar-benar berhasil diambil.');
+      'Browser lagi membuka koneksi streaming langsung ke ntfy.envs.net topik '+TT_TOPIC+'. Status jadi ✓ hanya kalau koneksi relay benar-benar terbuka/berhasil mengambil data.');
   }
   ttRenderDiag();
 }
@@ -10371,7 +10653,7 @@ function ttPollOnce(){
   var guard=setTimeout(function(){
     if(settled||gen!==ttPollGen)return;
     settled=true;ttPollInFlight=false;
-    if(ttWant)ttPollFailed('polling langsung ke ntfy.envs.net kelamaan (lebih dari '+
+    if(ttWant)ttPollFailed('cek koneksi relay kelamaan (lebih dari '+
       Math.round(TT_POLL_TIMEOUT_MS/1000)+' detik), dicoba lagi');
   },TT_POLL_TIMEOUT_MS);
   window.__hrdPollEvents(since).then(function(res){
@@ -10402,7 +10684,7 @@ function ttPollOnce(){
     if(settled||gen!==ttPollGen)return;
     settled=true;clearTimeout(guard);ttPollInFlight=false;
     if(!ttWant)return;
-    ttPollFailed('polling langsung gagal: '+((e&&e.message)||e));
+    ttPollFailed('cek koneksi relay gagal: '+((e&&e.message)||e));
   });
 }
 function ttConnect(){
@@ -10462,17 +10744,6 @@ EXAMPLES.forEach(function(ex){
   b.textContent=ex[0]+': “'+ex[1]+'”';
   b.addEventListener('click',function(){namaEl.value=ex[0];lamEl.value=ex[1];document.getElementById('lamarForm').requestSubmit();});
   exEl.appendChild(b);
-});
-document.getElementById('likeBtn').addEventListener('click',function(){
-  ensureAudio();audioUnlocked=true;
-  coinSound(1);
-  for(var i=0;i<3;i++){
-    var h=document.createElement('div');h.className='heart';h.textContent=pick(['❤️','🩷','💛']);
-    h.style.setProperty('--dx',(Math.random()*70-35)+'px');
-    h.style.animationDelay=(i*.12)+'s';
-    stage.querySelector('.scene').appendChild(h);
-    (function(el){setTimeout(function(){el.remove();},2600);})(h);
-  }
 });
 var AUTO_PEOPLE=[
   ['Raa','female'],['Dimas','male'],['Sari','female'],['Budi','male'],['Putri','female'],
